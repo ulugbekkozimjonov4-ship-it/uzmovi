@@ -24,8 +24,7 @@ SECRET_KEY = 'django-insecure-s9e8y=gpocmcf)@0pg&5tdz2ulwbb&fhm)_^z)t7sly)rn@f77
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
-
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['uzmovi.up.railway.app', 'localhost', '127.0.0.1']
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
