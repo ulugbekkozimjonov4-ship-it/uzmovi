@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090b12">
+    <title>Uzmovi.net — Kino olamiga xush kelibsiz</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: #090b12;
+            color: #f7f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .splash {
+            position: relative;
+            display: grid;
+            min-height: 100vh;
+            min-height: 100svh;
+            place-items: center;
+            overflow: hidden;
+            isolation: isolate;
+            padding: 32px 20px;
+            background:
+                radial-gradient(ellipse at 50% 42%, rgba(119, 32, 54, .2), transparent 38%),
+                linear-gradient(145deg, #0d1019 0%, #090b12 55%, #100b11 100%);
+        }
+
+        .splash::before,
+        .splash::after {
+            position: absolute;
+            z-index: -1;
+            width: min(60vw, 560px);
+            aspect-ratio: 1;
+            border: 1px solid rgba(255, 255, 255, .045);
+            border-radius: 50%;
+            content: "";
+            animation: breathe 5s ease-in-out infinite;
+        }
+
+        .splash::before {
+            width: min(76vw, 700px);
+        }
+
+        .splash::after {
+            width: min(56vw, 510px);
+            animation-delay: -2.5s;
+        }
+
+        .glow {
+            position: absolute;
+            z-index: -1;
+            top: 50%;
+            left: 50%;
+            width: min(70vw, 620px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: rgba(209, 40, 67, .13);
+            filter: blur(100px);
+            transform: translate(-50%, -50%);
+        }
+
+        .content {
+            width: min(100%, 520px);
+            text-align: center;
+            animation: arrive .8s cubic-bezier(.2, .75, .3, 1) both;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 28px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: 25px;
+            background: linear-gradient(145deg, #ee4258, #ad1638);
+            box-shadow: 0 14px 60px rgba(220, 37, 67, .32), inset 0 1px rgba(255, 255, 255, .25);
+        }
+
+        .brand-mark svg {
+            width: 34px;
+            height: 34px;
+            margin-left: 4px;
+            fill: #fff;
+        }
+
+        .eyebrow {
+            margin: 0 0 14px;
+            color: #f07885;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .24em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(42px, 10vw, 64px);
+            font-weight: 850;
+            letter-spacing: -.065em;
+            line-height: 1;
+        }
+
+        h1 span {
+            color: #ef4058;
+        }
+
+        .tagline {
+            margin: 17px 0 0;
+            color: #a4a5b0;
+            font-size: clamp(14px, 3.5vw, 17px);
+            letter-spacing: .01em;
+        }
+
+        .loading {
+            width: min(230px, 72%);
+            margin: 48px auto 0;
+        }
+
+        .track {
+            height: 3px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, .12);
+        }
+
+        .progress {
+            width: 40%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #ed334f, #ff8290);
+            box-shadow: 0 0 14px rgba(239, 64, 88, .75);
+            animation: load 1.8s ease-in-out forwards;
+        }
+
+        .loading p {
+            margin: 14px 0 0;
+            color: #767884;
+            font-size: 12px;
+            letter-spacing: .04em;
+        }
+
+        .enter-link {
+            display: inline-flex;
+            min-height: 44px;
+            align-items: center;
+            justify-content: center;
+            margin-top: 26px;
+            padding: 0 18px;
+            border: 1px solid rgba(255, 255, 255, .13);
+            border-radius: 999px;
+            color: #dedee5;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: border-color .2s, background .2s, color .2s;
+        }
+
+        .enter-link:hover,
+        .enter-link:focus-visible {
+            border-color: rgba(239, 64, 88, .6);
+            background: rgba(239, 64, 88, .1);
+            color: #fff;
+        }
+
+        .enter-link:focus-visible {
+            outline: 2px solid #f07885;
+            outline-offset: 3px;
+        }
+
+        @keyframes load {
+            to { width: 100%; }
+        }
+
+        @keyframes arrive {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes breathe {
+            50% { transform: scale(1.05); opacity: .55; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="splash">
+        <div class="glow" aria-hidden="true"></div>
+        <section class="content" aria-labelledby="brand-name">
+            <div class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M8 5.2c0-.8.9-1.3 1.6-.9l10.1 6.1a1.8 1.8 0 0 1 0 3.1L9.6 19.6c-.7.4-1.6-.1-1.6-.9V5.2Z"/>
+                </svg>
+            </div>
+            <p class="eyebrow">Kino olamiga xush kelibsiz</p>
+            <h1 id="brand-name">UZMOVI<span>.</span></h1>
+            <p class="tagline">Sevimli filmlaringiz — bir joyda.</p>
+            <div class="loading" role="status" aria-live="polite">
+                <div class="track" aria-hidden="true"><div class="progress"></div></div>
+                <p>Sayt tayyorlanmoqda...</p>
+            </div>
+        </section>
+    </main>
+    <script>
+        window.setTimeout(() => {
+            window.location.replace("{% url 'home' %}");
+        }, 1800);
+    </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="mx-auto w-full max-w-[1450px] px-5 py-8 text-white">
+
+    <div class="flex items-center justify-between border-l-4 border-[#8bc34a] pl-4">
+        <h1 class="text-2xl font-bold uppercase">
+            {{ movie.kino_nomi }} o'zbek tilida barcha qismlar onlayn ko'rish
+        </h1>
+
+        <button class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#2a3a45] bg-[#141e27] text-[#8bc34a]">
+            <i class="fa fa-bookmark-o"></i>
+        </button>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 gap-6 rounded-[24px] border border-[#1e2a33] bg-[#111a22] p-5 lg:grid-cols-[430px_1fr] lg:p-8">
+
+
+        <div class="relative mx-auto w-full max-w-[430px]">
+            <div class="overflow-hidden rounded-2xl border border-[#2a3a45]">
+                <img src="{{ movie.kino_rasmi.url }}"
+                     alt="{{ movie.kino_nomi }}"
+                     class="h-[630px] w-full object-cover">
+            </div>
+        </div>
+
+  
+        <div class="flex min-w-0 flex-col gap-3">
+
+            <div class="rounded-xl border border-[#2a3a45] bg-[#141e27] p-4">
+                <p class="text-[10px] font-bold uppercase text-[#8bc34a]">Nomi</p>
+                <p class="mt-1 text-sm font-bold">
+                    {{ movie.kino_nomi }} o'zbek tilida barcha qismlar onlayn ko'rish
+                </p>
+            </div>
+
+            <div class="rounded-xl border border-[#2a3a45] bg-[#141e27] p-4">
+                <p class="text-[10px] font-bold uppercase text-[#8bc34a]">Janr</p>
+                <p class="mt-1 text-sm font-bold">{{ movie.janri }}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-xl border border-[#2a3a45] bg-[#141e27] p-4">
+                    <p class="text-[10px] font-bold uppercase text-[#8bc34a]">Davlati</p>
+                    <p class="mt-1 text-sm font-bold">{{ movie.mamlakat }}</p>
+                </div>
+
+                <div class="rounded-xl border border-[#2a3a45] bg-[#141e27] p-4">
+                    <p class="text-[10px] font-bold uppercase text-[#8bc34a]">Yili</p>
+                    <p class="mt-1 text-sm font-bold">{{ movie.yil }}</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-xl border border-[#2a3a45] bg-[#141e27] p-4">
+                    <p class="text-[10px] font-bold uppercase text-[#8bc34a]">Tili</p>
+                    <p class="mt-1 text-sm font-bold">{{ movie.tili }}</p>
+                </div>
+
+                <div class="rounded-xl border border-[#2a3a45] bg-[#141e27] p-4">
+                    <p class="text-[10px] font-bold uppercase text-[#8bc34a]">Davomiyligi</p>
+                    <p class="mt-1 text-sm font-bold">{{ movie.davomiyligi }}</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+
+                <div class="rounded-xl border border-[#2a3a45] bg-[#141e27] p-4">
+                    <p class="text-[10px] font-bold uppercase text-[#8bc34a]">
+                        Yosh chegarasi
+                    </p>
+
+                    <span class="mt-2 inline-flex h-7 items-center justify-center rounded-full bg-sky-700 px-2 text-xs font-bold">
+                        {{ movie.yosh_chegarasi }}
+                    </span>
+                </div>
+
+                <div class="min-w-0 rounded-xl border border-[#2a3a45] bg-[#141e27] p-3">
+                    <p class="mb-2 text-[10px] font-bold uppercase text-[#8bc34a]">
+                        Qisqa videolar
+                    </p>
+
+                    <div class="flex gap-2 overflow-x-auto pb-2">
+                        {% for video in movie.qisqa_videolar.all %}
+                        <div class="w-[58px] shrink-0 text-center">
+                            <img src="{{ video.img.url }}"
+                                 alt="{{ video.story_nom }}"
+                                 class="h-14 w-14 rounded-full border-2 border-[#8bc34a] object-cover">
+
+                            <p class="mt-1 truncate text-[9px]">
+                                {{ video.story_nom }}
+                            </p>
+                        </div>
+                        {% empty %}
+                        <p class="text-xs text-gray-500">Videolar mavjud emas</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="rounded-2xl border border-[#2a3a45] bg-[#192432] p-4">
+
+                <p class="mb-4 text-[10px] font-bold uppercase tracking-wider text-[#8bc34a]">
+                    Film ijodkorlari
+                </p>
+
+                <div class="grid grid-cols-1 gap-5 md:grid-cols-[130px_1fr]">
+
+
+                    <div class="min-w-0">
+                        <p class="mb-2 text-[10px] font-bold uppercase text-gray-400">
+                            Rejissyorlar
+                        </p>
+
+                        <div class="flex gap-2 overflow-x-auto pb-2">
+                            {% for person in movie.rejissyorlar.all %}
+                            <div class="w-[58px] shrink-0 text-center">
+                                <img src="{{ person.rasm.url }}"
+                                     alt="{{ person.ism }}"
+                                     class="h-14 w-14 rounded-full border border-[#52616b] object-cover">
+
+                                <p class="mt-1 truncate text-[9px]">
+                                    {{ person.ism }}
+                                </p>
+                            </div>
+                            {% empty %}
+                            <p class="text-xs text-gray-500">Mavjud emas</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="min-w-0">
+                        <p class="mb-2 text-[10px] font-bold uppercase text-gray-400">
+                            Aktyorlar
+                        </p>
+
+                        <div class="flex gap-3 overflow-x-auto pb-2">
+                            {% for person in movie.aktyorlar.all %}
+                            <div class="w-[58px] shrink-0 text-center">
+                                <img src="{{ person.rasm.url }}"
+                                     alt="{{ person.ism }}"
+                                     class="h-14 w-14 rounded-full border border-[#52616b] object-cover">
+
+                                <p class="mt-1 truncate text-[9px]">
+                                    {{ person.ism }}
+                                </p>
+                            </div>
+                            {% empty %}
+                            <p class="text-xs text-gray-500">Mavjud emas</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="flex gap-1 rounded-xl border border-[#2a3a45] bg-[#141e27] p-2">
+                {% for i in "1234567890" %}
+                <button class="flex h-10 flex-1 flex-col items-center justify-center rounded-lg border border-[#638f32] bg-[#365b27] text-[#d9f99d] transition hover:bg-[#8bc34a] hover:text-white">
+                    <span class="text-sm">★</span>
+                    <span class="text-[9px]">{{ forloop.counter }}</span>
+                </button>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <div class="rounded-2xl border border-[#34452e] bg-[#17211f] px-5 py-5 lg:col-span-2">
+            <p class="text-[10px] font-bold uppercase text-gray-400">
+                Qisqacha
+            </p>
+
+            <p class="mt-3 text-xs leading-6 text-gray-300">
+                {{ movie.kino_haqida_qisqacha }}
+            </p>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

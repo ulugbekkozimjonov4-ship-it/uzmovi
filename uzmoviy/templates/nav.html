@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UzMovie</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <style>
+        body {
+            background: #080d13;
+            color: white;
+        }
+
+        .storySwiper .story-slide {
+            width: 80px;
+            height: 90px;
+        }
+
+        #mamlakatMenu .grid {
+            max-height: 520px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #34403d transparent;
+        }
+
+        /* AKKAUNT MENYUSI */
+
+        #accountPanel {
+            position: fixed;
+            z-index: 110;
+            width: 280px;
+            max-height: calc(100vh - 15px);
+            overflow-y: auto;
+            background: #080e16;
+            border: 1px solid #303944;
+            border-radius: 15px;
+            box-shadow: 0 15px 45px #0009;
+            scrollbar-width: thin;
+            scrollbar-color: #34403d transparent;
+        }
+
+        .account-menu-item {
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0 12px;
+            border: 1px solid #303944;
+            border-radius: 11px;
+            background: #202833;
+            color: #c3ccd6;
+            font-size: 12px;
+            transition: .2s ease;
+            width: 100%;
+        }
+
+        .account-menu-item:nth-child(even) {
+            background: #151b24;
+        }
+
+        .account-menu-item:hover {
+            background: #303b49;
+            border-color: #95c965;
+            color: white;
+        }
+
+        .account-menu-item i {
+            width: 16px;
+            color: #8995a3;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        #accountOverlay.hidden,
+        #accountPanel.hidden {
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            #rasm {
+                width: 165px;
+                height: 43px;
+            }
+
+            #div {
+                display: none;
+            }
+
+            #nav {
+                height: 60px;
+                width: 100%;
+                padding: 8px;
+            }
+
+            #bars {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            #yangi {
+                width: 340px;
+                font-size: 9px;
+            }
+
+            #yangi-2 {
+                width: 220px;
+            }
+
+            #yangi-3 {
+                width: 53px;
+                height: 26px;
+                font-size: 10px;
+            }
+
+            #yangi-4 {
+                font-size: 10px;
+            }
+
+            #swiper {
+                width: 360px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            #account {
+                display: none;
+            }
+
+            #down {
+                width: 344px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin: 20px auto 0;
+                height: 45px;
+            }
+
+            #down-2 {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 10px;
+            }
+
+            #search {
+                display: block;
+            }
+
+            #kinoMenu {
+                left: -100px;
+                width: 300px;
+            }
+
+            #janrMenu {
+                left: -160px;
+                width: 330px;
+            }
+
+            #janrMenu .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            #yilMenu {
+                left: -150px;
+                width: 300px;
+            }
+
+            #yilMenu .grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            #mamlakatMenu {
+                left: auto;
+                right: -100px;
+                width: 340px;
+            }
+
+            #mamlakatMenu .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                max-height: 350px;
+            }
+
+            #accountPanel {
+                width: 280px;
+                max-width: calc(100vw - 16px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <div id="nav" class="w-full h-[80px] bg-[#0c141d] flex items-center justify-between">
+
+        <div class="flex items-center justify-between w-[1470px] max-w-full m-auto px-[10px]">
+
+            <img id="rasm" class="w-[238px] h-[63px]"
+                src="https://uzmovi.net/images/optimized/76c07a6de58d01e3b066-320.webp" alt="UZMOVI">
+
+            <div id="div" class="flex gap-[5px] mr-[20px]">
+
+                <div class="w-[102px] h-[78px] rounded-[10px] bg-[#34403d] text-white text-center">
+                    <div class="pt-[28px]">
+                        <span class="font-medium text-[14px]">Bosh sahifa</span>
+                        <div class="w-[80px] h-[2px] bg-[#6f914c] m-auto mt-[10px]"></div>
+                    </div>
+                </div>
+
+                <!-- KINOLAR -->
+
+                <div id="kinolar"
+                    class="w-[90px] h-[78px] relative flex items-center justify-center text-white gap-[5px] rounded-[10px] hover:bg-[#34403d] cursor-pointer">
+
+                    <span class="font-medium text-[14px]">Kinolar</span>
+                    <i id="dwwn"
+                        class="fa-solid fa-sort-down mt-[-5px] text-[#6f914c] transition-transform duration-300"></i>
+
+                    <div id="kinoMenu"
+                        class="hidden absolute top-[86px] left-[-118px] w-[330px] bg-[#101923] border border-[#263341] rounded-[18px] p-[12px] z-50 shadow-xl">
+
+                        <div
+                            class="absolute w-[15px] h-[15px] bg-[#101923] border-l border-t border-[#263341] rotate-45 top-[-8px] left-[155px]">
+                        </div>
+
+                        <div class="flex items-center justify-between mb-[15px]">
+                            <h2 class="text-white font-bold text-[14px]">Kinolar</h2>
+                            <span class="text-[#768290] text-[9px] font-bold">KATALOG BO‘LIMLARI</span>
+                        </div>
+
+                        <div class="flex flex-col gap-[5px] text-[#AEB8C4] text-[12px] font-semibold">
+                            <a href="{% url 'kinolar' %}"
+                                class="block p-[10px] hover:bg-[#1c2935] rounded-lg">• &nbsp; Barcha kinolar</a>
+                            {% for category in movie_categories %}
+                            <a href="{% url 'kinolar_kategoriya' category.id %}"
+                                class="block p-[10px] hover:bg-[#1c2935] rounded-lg">
+                                • &nbsp; {{ category.kino_categoriyasi }}
+                            </a>
+                            {% endfor %}
+                            <a href="{% url 'yangililar' %}" class="block p-[10px] hover:bg-[#1c2935] rounded-lg">•
+                                &nbsp; Kino yangiliklar</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="w-[90px] h-[78px] hover:bg-[#34403d] flex items-center justify-center text-white rounded-[10px]">
+                    <span class="font-medium text-[14px]">Seriallar</span>
+                </div>
+
+                <!-- JANR -->
+
+                <div id="janr"
+                    class="w-[90px] h-[78px] relative flex items-center justify-center text-white gap-[5px] rounded-[10px] hover:bg-[#34403d] cursor-pointer">
+
+                    <span class="font-medium text-[14px]">Janr</span>
+                    <i id="janrIcon"
+                        class="fa-solid fa-sort-down mt-[-5px] text-[#6f914c] transition-transform duration-300"></i>
+
+                    <div id="janrMenu"
+                        class="hidden absolute top-[86px] left-[-540px] w-[720px] bg-[#101923] border border-[#263341] rounded-[18px] p-[12px] z-50 shadow-xl">
+
+                        <div
+                            class="absolute w-[15px] h-[15px] bg-[#101923] border-l border-t border-[#263341] rotate-45 top-[-8px] left-[540px]">
+                        </div>
+
+                        <div class="flex items-center justify-between border-b border-[#263341] pb-[10px] mb-[8px]">
+                            <h2 class="text-white font-bold text-[14px]">Janrlar</h2>
+                            <span class="text-[#768290] text-[9px] font-bold">KAYFIYATINGIZGA MOS YO‘NALISH</span>
+                        </div>
+
+                        <div class="grid grid-cols-5 gap-x-[10px] gap-y-[5px] text-[#AEB8C4] text-[12px] font-semibold">
+                            {% for genre in genres %}
+                            <a href="{% url 'janr_boyicha' genre.id %}"
+                                class="p-[10px] hover:bg-[#1c2935] rounded-lg cursor-pointer transition">
+                                • {{ genre.janr_nomi }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- YIL -->
+
+                <div id="yil"
+                    class="w-[90px] h-[78px] relative flex items-center justify-center text-white gap-[5px] rounded-[10px] hover:bg-[#34403d] cursor-pointer">
+
+                    <span class="font-medium text-[14px]">Yil</span>
+
+                    <i id="yilIcon"
+                        class="fa-solid fa-sort-down mt-[-5px] text-[#6f914c] transition-transform duration-300"></i>
+
+                    <div id="yilMenu"
+                        class="hidden absolute top-[86px] left-[-205px] w-[470px] bg-[#101923] border border-[#263341] rounded-[18px] p-[12px] z-50 shadow-xl">
+
+                        <div
+                            class="absolute w-[15px] h-[15px] bg-[#101923] border-l border-t border-[#263341] rotate-45 top-[-8px] left-[225px]">
+                        </div>
+
+                        <div class="flex items-center justify-between border-b border-[#263341] pb-[10px] mb-[8px]">
+                            <h2 class="text-white font-bold text-[14px]">Yillar</h2>
+                            <span class="text-[#768290] text-[9px] font-bold">PREMYERA YILINI TANLANG</span>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-x-[10px] gap-y-[5px] text-[#AEB8C4] text-[12px] font-semibold">
+
+                            {% for year in years %}
+                            <a href="{% url 'yil_boyicha' year.yil %}"
+                                class="p-[10px] hover:bg-[#1c2935] rounded-lg cursor-pointer transition">
+                                • {{ year.yil }}
+                            </a>
+                            {% endfor %}
+
+                        </div>
+                    </div>
+                </div>
+                <!-- MAMLAKAT -->
+
+                <div id="mamlakat"
+                    class="w-[100px] h-[78px] relative flex items-center justify-center text-white gap-[5px] rounded-[10px] hover:bg-[#34403d] cursor-pointer">
+
+                    <span class="font-medium text-[14px]">Mamlakat</span>
+                    <i id="mamlakatIcon"
+                        class="fa-solid fa-sort-down mt-[-5px] text-[#6f914c] transition-transform duration-300"></i>
+
+                    <div id="mamlakatMenu"
+                        class="hidden absolute top-[86px] left-[-427px] w-[600px] bg-[#101923] border border-[#263341] rounded-[18px] p-[10px] z-50 shadow-xl">
+
+                        <div
+                            class="absolute w-[15px] h-[15px] bg-[#101923] border-l border-t border-[#263341] rotate-45 top-[-8px] left-[490px]">
+                        </div>
+
+                        <div class="flex items-center justify-between border-b border-[#263341] pb-[10px] mb-[8px]">
+                            <h2 class="text-white font-bold text-[14px]">Mamlakatlar</h2>
+                            <span class="text-[#768290] text-[9px] font-bold">ISHLAB CHIQARUVCHI MAMLAKAT</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-x-[10px] gap-y-[2px] text-[#AEB8C4] text-[12px] font-semibold">
+                            {% for country in countries %}
+                            <a href="{% url 'mamlakat_boyicha' country.id %}"
+                                class="block p-[10px] hover:bg-[#1c2935] rounded-lg">
+                                • {{ country.mamlakat_nomi }}
+                            </a>
+                            {% endfor %}
+                        </div>
+
+                        <button id="barchaDavlatlar"
+                            class="w-full h-[38px] mt-[5px] border border-[#49652e] bg-[#19251d] hover:bg-[#253b28] rounded-[10px] flex items-center justify-between px-[12px] text-[#a5c977] text-[12px] font-bold">
+
+                            Barcha davlatlar
+                            <i id="barchaIcon" class="fa-solid fa-angle-down transition-transform duration-300"></i>
+
+                        </button>
+
+                    </div>
+                </div>
+
+                <a href="{% url 'yangililar' %}"
+                    class="w-[110px] h-[78px] hover:bg-[#34403d] flex items-center justify-center text-white rounded-[10px]">
+                    <span class="font-medium text-[14px]">Kino yangiliklar</span>
+                </a>
+
+            </div>
+
+            <div id="bars"
+                class="w-[40px] h-[40px] border border-[#ffffff14] bg-[#1A222A] rounded-[10px] hidden items-center justify-center">
+                <i class="fa-solid fa-bars text-[20px]"></i>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- YANGI / TASODIFIY -->
+
+    <section id="yangi"
+        class="w-[1440px] max-w-full h-[45px] flex items-center justify-between m-auto mt-[10px] px-[10px]">
+
+        <div></div>
+
+        <div id="yangi-2"
+            class="w-[285px] h-[40px] rounded-full border border-[#ffffff14] flex items-center justify-between">
+
+            <div id="yangi-3"
+                class="w-[68px] h-[28px] rounded-full text-[11px] bg-[#6f914c] flex items-center justify-center ml-[5px]">
+                <h1 class="font-medium">Tasodifiy</h1>
+            </div>
+
+            <div id="yangi-4" class="h-[28px] rounded-full text-[11px] flex items-center justify-center ml-[-10px]">
+                <h1 class="font-medium">Yangi</h1>
+            </div>
+
+            <div id="yangi-4"
+                class="h-[28px] rounded-full text-[11px] flex items-center justify-center relative right-[15px]">
+                <h1 class="font-medium"><i class="fa-sharp fa-solid fa-heart"></i> Ko'p layk olganlar</h1>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- STORIES -->
+
+    <section id="swiper" class="w-full max-w-[1430px] h-[100px] mx-auto mt-[10px]">
+
+        <div class="swiper storySwiper">
+            <div class="swiper-wrapper">
+
+                {% for story in stories %}
+
+                <div class="swiper-slide story-slide">
+                    <div class="w-[80px] h-[90px] text-center">
+
+                        <img class="border-[3px] border-[#24282D] w-[68px] h-[68px] rounded-full hover:border-[1px] mx-auto object-cover"
+                            src="{{ story.img.url }}" alt="{{ story.story_nom }}">
+
+                        <h1 class="text-[10px] font-medium mt-[5px]">{{ story.story_nom }}</h1>
+
+                    </div>
+                </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+    </section>
+
+    <!-- AKKAUNT -->
+
+    <section class="mt-[20px]">
+
+        <div class="w-full h-[1px] bg-[#ffffff0b]"></div>
+
+        <!-- MOBIL AKKAUNT -->
+
+        <div id="down" class="hidden">
+
+            <div id="down-2" class="w-[46px] h-[46px] border border-[#ffffff14] bg-[#11161D] hidden">
+                <i class="fa-solid fa-angles-down text-[20px] text-[#727A85]"></i>
+            </div>
+
+            {% if request.user.is_authenticated %}
+
+            <button id="accountToggleMobile" type="button"
+                class="w-[110px] h-[40px] border border-[#ffffff14] bg-[#11161D] flex items-center justify-center gap-[5px] p-[5px] rounded-[10px]">
+
+                <i class="fa-solid fa-user text-[#727A85]"></i>
+                <span class="text-[#727A85] font-medium text-[12px]">Akkaunt</span>
+
+            </button>
+
+            {% else %}
+
+            <a href="{% url 'login' %}"
+                class="w-[100px] h-[40px] border border-[#ffffff14] bg-[#11161D] flex items-center justify-center gap-[5px] p-[5px] rounded-[10px]">
+                <i class="fa-solid fa-user text-[#727A85]"></i>
+                <span class="text-[#727A85] font-medium text-[12px]">Kirish</span>
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        <!-- KOMPYUTER AKKAUNT -->
+
+        <section id="account" class="w-[1470px] max-w-full h-[45px] flex justify-between m-auto mt-[10px] px-[10px]">
+
+            <div class="flex items-center gap-[10px]">
+
+                {% if request.user.is_authenticated %}
+
+                <button id="accountToggle" type="button"
+                    class="w-[226px] h-[40px] border border-[#24282D] bg-[#10151B] rounded-[11px] flex items-center justify-between p-[10px] hover:bg-[#34403d] hover:border-[#95C965] transition-all duration-300">
+
+                    <div class="w-[30px] h-[30px] rounded-[10px] bg-[#24282D] flex items-center justify-center">
+                        <i class="fa-solid fa-user text-[13px] text-[#aeb7c2]"></i>
+                    </div>
+
+                    <div class="font-medium text-left">
+                        <h1 class="text-[9px] text-[#768290]">AKKAUNT</h1>
+                        <h2 class="text-[12px] mt-[-3px]">{{ request.user.username|truncatechars:20 }}</h2>
+                    </div>
+
+                    <i id="accountArrow"
+                        class="fa-solid fa-chevron-down text-[10px] text-[#768290] transition-transform duration-300"></i>
+
+                </button>
+
+                {% else %}
+
+                <div class="flex items-center gap-[4px]">
+
+                    <a href="{% url 'login' %}"
+                        class="flex h-[34px] items-center gap-[5px] rounded-[11px] border border-[#24282D] bg-[#10151B] px-[10px] text-[12px] text-[#c5cbd3] transition hover:border-[#95C965] hover:bg-[#1b222a]">
+                        <i class="fa-solid fa-user text-[11px] text-[#aeb7c2]"></i>
+                        <span>Kirish</span>
+                    </a>
+
+                    <a href="{% url 'register' %}"
+                        class="flex h-[34px] items-center rounded-[11px] border border-[#24282D] bg-[#10151B] px-[10px] text-[12px] text-[#c5cbd3] transition hover:border-[#95C965] hover:bg-[#1b222a]">
+                        Ro'yxatdan o'tish
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+                <!-- IKONKALAR -->
+
+                <div class="flex items-center gap-[10px]">
+
+                    <div
+                        class="w-[40px] h-[40px] border border-[#24282D] bg-[#10151B] rounded-[11px] flex items-center justify-center hover:bg-[#34403d] hover:border-[#95C965] transition-all duration-700">
+                        <i class="fa fa-fire text-[#768290]"></i>
+                    </div>
+
+                    <div
+                        class="w-[40px] h-[40px] border border-[#24282D] bg-[#10151B] rounded-[11px] flex items-center justify-center hover:bg-[#34403d] hover:border-[#95C965] transition-all duration-700">
+                        <i class="fa fa-film text-[#768290]"></i>
+                    </div>
+
+                    <div
+                        class="w-[40px] h-[40px] border border-[#24282D] bg-[#10151B] rounded-[11px] flex items-center justify-center hover:bg-[#34403d] hover:border-[#95C965] transition-all duration-700">
+                        <i class="fa-regular fa-envelope text-[#768290]"></i>
+                    </div>
+
+                    <div
+                        class="w-[40px] h-[40px] border border-[#24282D] bg-[#10151B] rounded-[11px] flex items-center justify-center hover:bg-[#34403d] hover:border-[#95C965] transition-all duration-700">
+                        <i class="fa fa-exclamation-circle text-[#768290]"></i>
+                    </div>
+
+                    <div
+                        class="w-[40px] h-[40px] border border-[#24282D] bg-[#10151B] rounded-[11px] flex items-center justify-center hover:bg-[#34403d] hover:border-[#95C965] transition-all duration-700">
+                        <i class="fa fa-th-large text-[#768290]"></i>
+                    </div>
+
+                    <div
+                        class="w-[40px] h-[40px] border border-[#24282D] bg-[#10151B] rounded-[11px] flex items-center justify-center hover:bg-[#34403d] hover:border-[#95C965] transition-all duration-700">
+                        <i class="fa fa-magic text-[#768290]"></i>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- QIDIRUV -->
+
+            <div class="w-[613px] h-[40px] flex items-center">
+
+                <input
+                    class="w-[613px] h-[40px] border border-[#24282D] bg-[#1C2027] p-[15px] italic text-[14px] rounded-[11px]"
+                    type="text" placeholder="Qidirish...">
+
+                <i class="fa-solid fa-search text-[#95ACCE] relative right-[35px]"></i>
+
+            </div>
+
+        </section>
+
+        <!-- AKKAUNT MENYUSI -->
+
+        {% if request.user.is_authenticated %}
+
+        <div id="accountOverlay" class="hidden fixed inset-0 z-[100] bg-transparent"></div>
+
+        <div id="accountPanel" class="hidden p-[8px]">
+
+            <!-- PROFIL -->
+
+            <div class="px-[5px] pt-[5px] pb-[12px] border-b border-[#ffffff12]">
+
+                <div class="flex items-center gap-[11px]">
+
+                    <div
+                        class="w-[36px] h-[36px] rounded-[10px] bg-[#7952b3] flex items-center justify-center text-white text-[17px]">
+                        {{ request.user.username|slice:":1"|upper }}
+                    </div>
+
+                    <div class="min-w-0">
+                        <h2 class="text-white text-[13px] font-bold truncate">
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </h2>
+
+                        <p class="text-[#8995a3] text-[10px] mt-[2px]">
+                            Uzmovie ID: {{ request.user.id }}
+                        </p>
+                    </div>
+
+                    <button id="accountClose" type="button"
+                        class="ml-auto w-[27px] h-[27px] rounded-[7px] text-[#8995a3] hover:bg-[#26313d]">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- MENYU -->
+
+            <div class="pt-[9px] flex flex-col gap-[4px]">
+
+                <a href="#" class="account-menu-item">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>Premium</span>
+                </a>
+
+                <a href="#" class="account-menu-item">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>UZMOVI AI</span>
+                </a>
+
+                <a href="#" class="account-menu-item">
+                    <i class="fa-brands fa-telegram"></i>
+                    <span>Super ilova — Premium</span>
+                </a>
+
+                <a href="#" class="account-menu-item">
+                    <i class="fa-solid fa-tv"></i>
+                    <span>Smart TV</span>
+                </a>
+
+                <a href="#" class="account-menu-item">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>Bildirishnomalar</span>
+                </a>
+
+                <a href="#" class="account-menu-item">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Ko‘rishlar tarixi</span>
+                </a>
+
+                <a href="#" class="account-menu-item">
+                    <i class="fa-regular fa-heart"></i>
+                    <span>Sevimlilar</span>
+                </a>
+
+                <a href="#" class="account-menu-item">
+                    <i class="fa-solid fa-gears"></i>
+                    <span>Sozlamalar</span>
+                </a>
+
+                <a href="#" class="account-menu-item justify-center">
+                    Hamkorlik qilish
+                </a>
+
+                <div class="border-t border-[#ffffff12] my-[7px]"></div>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="account-menu-item">
+                        <i class="fa-solid fa-right-from-bracket text-[#f07878]"></i>
+                        <span>Chiqish</span>
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+        {% endif %}
+
+        <!-- MOBIL QIDIRUV -->
+
+        <section>
+            <div id="search" class="w-[342px] h-[40px] bg-[#1D222A] rounded-[15px] m-auto mt-[30px] hidden">
+                <input class="w-[302px] h-[40px] bg-[#1D222A] italic p-[10px] rounded-[15px] text-[14px]" type="text"
+                    placeholder="Qidirish...">
+                <i class="fa-solid fa-search text-[#99B1D4]"></i>
+            </div>
+        </section>
+
+        <div class="w-full h-[1px] bg-[#ffffff17] mt-[15px]"></div>
+
+    </section>
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        // NAVBAR MENYULARI
+
+        const menus = [
+            {
+                button: document.querySelector("#kinolar"),
+                menu: document.querySelector("#kinoMenu"),
+                icon: document.querySelector("#dwwn")
+            },
+            {
+                button: document.querySelector("#janr"),
+                menu: document.querySelector("#janrMenu"),
+                icon: document.querySelector("#janrIcon")
+            },
+            {
+                button: document.querySelector("#yil"),
+                menu: document.querySelector("#yilMenu"),
+                icon: document.querySelector("#yilIcon")
+            },
+            {
+                button: document.querySelector("#mamlakat"),
+                menu: document.querySelector("#mamlakatMenu"),
+                icon: document.querySelector("#mamlakatIcon")
+            }
+        ];
+
+        function hammasiniYop() {
+            menus.forEach(item => {
+                item.menu.classList.add("hidden");
+                item.icon.classList.remove("rotate-180");
+            });
+        }
+
+        menus.forEach(item => {
+            if (!item.button || !item.menu) return;
+
+            item.button.addEventListener("click", function (e) {
+                e.stopPropagation();
+
+                const ochiq = !item.menu.classList.contains("hidden");
+
+                hammasiniYop();
+
+                if (!ochiq) {
+                    item.menu.classList.remove("hidden");
+                    item.icon.classList.add("rotate-180");
+                }
+            });
+
+            item.menu.addEventListener("click", function (e) {
+                e.stopPropagation();
+            });
+        });
+
+        document.addEventListener("click", function () {
+            hammasiniYop();
+        });
+
+        // BARCHA DAVLATLAR
+
+        const barchaDavlatlar = document.querySelector("#barchaDavlatlar");
+        const barchaIcon = document.querySelector("#barchaIcon");
+
+        if (barchaDavlatlar) {
+            barchaDavlatlar.addEventListener("click", function (e) {
+                e.stopPropagation();
+
+                const grid = document.querySelector("#mamlakatMenu .grid");
+
+                grid.classList.toggle("max-h-[300px]");
+                grid.classList.toggle("overflow-y-auto");
+
+                barchaIcon.classList.toggle("rotate-180");
+            });
+        }
+
+        // AKKAUNT MENYUSI
+
+        const accountPanel = document.querySelector("#accountPanel");
+        const accountOverlay = document.querySelector("#accountOverlay");
+
+        const accountToggle = document.querySelector("#accountToggle");
+        const accountToggleMobile = document.querySelector("#accountToggleMobile");
+
+        const accountClose = document.querySelector("#accountClose");
+        const accountArrow = document.querySelector("#accountArrow");
+
+        function accountOchish(button) {
+
+            if (!accountPanel || !accountOverlay || !button) return;
+
+            const joy = button.getBoundingClientRect();
+
+            const panelWidth = Math.min(280, window.innerWidth - 16);
+
+            let chap = joy.left;
+
+            if (chap + panelWidth > window.innerWidth - 8) {
+                chap = window.innerWidth - panelWidth - 8;
+            }
+
+            chap = Math.max(8, chap);
+
+            let yuqori = joy.bottom + 7;
+
+            if (yuqori + 400 > window.innerHeight) {
+                yuqori = Math.max(8, window.innerHeight - Math.min(400, window.innerHeight - 16));
+            }
+
+            accountPanel.style.top = yuqori + "px";
+            accountPanel.style.left = chap + "px";
+
+            accountPanel.classList.remove("hidden");
+            accountOverlay.classList.remove("hidden");
+
+            if (accountArrow) {
+                accountArrow.classList.add("rotate-180");
+            }
+        }
+
+        function accountYopish() {
+
+            if (!accountPanel || !accountOverlay) return;
+
+            accountPanel.classList.add("hidden");
+            accountOverlay.classList.add("hidden");
+
+            if (accountArrow) {
+                accountArrow.classList.remove("rotate-180");
+            }
+        }
+
+        [accountToggle, accountToggleMobile].forEach(button => {
+
+            if (button) {
+
+                button.addEventListener("click", function (e) {
+
+                    e.stopPropagation();
+
+                    if (accountPanel.classList.contains("hidden")) {
+                        accountOchish(button);
+                    } else {
+                        accountYopish();
+                    }
+
+                });
+
+            }
+
+        });
+
+        if (accountClose) {
+            accountClose.addEventListener("click", accountYopish);
+        }
+
+        if (accountOverlay) {
+            accountOverlay.addEventListener("click", accountYopish);
+        }
+
+        if (accountPanel) {
+            accountPanel.addEventListener("click", function (e) {
+                e.stopPropagation();
+            });
+        }
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") {
+                accountYopish();
+            }
+        });
+
+        window.addEventListener("resize", accountYopish);
+
+        window.addEventListener("scroll", accountYopish, true);
+
+        // SWIPER
+
+        const storySwiper = document.querySelector(".storySwiper");
+
+        if (storySwiper) {
+            new Swiper(storySwiper, {
+                slidesPerView: "auto",
+                spaceBetween: 10,
+                freeMode: true,
+                grabCursor: true,
+                watchOverflow: true
+            });
+        }
+
+    </script>
+</body>
+
+</html>

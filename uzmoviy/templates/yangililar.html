@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="mx-auto max-w-[1470px] px-4 pb-12 pt-8">
+    <div class="mb-6 flex items-center gap-4">
+        <div class="h-[68px] w-[4px] rounded-full bg-[#8BC34A]"></div>
+        <h1 class="text-[29px] font-bold text-white">Kino yangiliklari</h1>
+    </div>
+
+    {% if yangiliklar %}
+    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {% for yangilik in yangiliklar %}
+        <article class="overflow-hidden rounded-[18px] border border-[#1b2636] bg-[#111822]">
+                <img src="{{ yangilik.rasm.url }}" alt="{{ yangilik.sarlavha }}"
+                    class="h-[220px] w-full object-cover">
+                <div class="p-5">
+                    <div class="mb-2 flex items-center justify-between gap-3">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#8BC34A]">
+                            {{ yangilik.kategoriya }}
+                        </span>
+                        <time class="text-[11px] text-[#94a3b8]">{{ yangilik.sana|date:"d.m.Y" }}</time>
+                    </div>
+                    <h2 class="text-lg font-bold text-white">{{ yangilik.sarlavha }}</h2>
+                    <p class="mt-3 line-clamp-4 text-sm leading-relaxed text-[#b8c0cc]">{{ yangilik.matn }}</p>
+                </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="rounded-[18px] border border-[#1b2636] bg-[#111822] p-10 text-center">
+        <i class="fa-regular fa-newspaper mb-3 text-4xl text-[#8BC34A]"></i>
+        <p class="text-[#94a3b8]">Hozircha yangiliklar mavjud emas.</p>
+    </div>
+    {% endif %}
+</main>
+{% endblock %}

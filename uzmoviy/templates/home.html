@@ -1,0 +1,873 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.story-slide {
+    width: 88px;
+    flex-shrink: 0;
+}
+
+.banner-slide {
+    min-width: 100%;
+}
+
+.top10Swiper {
+    overflow: hidden;
+    padding: 18px 8px 35px !important;
+}
+
+.top10-slide {
+    height: auto;
+}
+
+.top10-card {
+    position: relative;
+    width: 100%;
+    min-height: 405px;
+    padding: 15px 0 0;
+    isolation: isolate;
+}
+
+.top10-rank {
+    position: absolute;
+    left: -5px;
+    bottom: 48px;
+    z-index: -1;
+    font-size: 285px;
+    line-height: 0.78;
+    font-weight: 900;
+    letter-spacing: -17px;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(220, 225, 230, 0.8);
+    user-select: none;
+    pointer-events: none;
+    transition: 0.4s ease;
+}
+
+.top10-poster {
+    position: relative;
+    display: block;
+    z-index: 2;
+    width: 64%;
+    margin-left: 28%;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: 17px;
+    border: 1px solid rgba(132, 191, 67, 0.3);
+    background: #111820;
+    transition: 0.4s ease;
+}
+
+.top10-poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: 0.5s ease;
+}
+
+.top10-card:hover .top10-poster {
+    transform: translateY(-5px);
+    border-color: #84bf43;
+    box-shadow: 0 12px 35px rgba(132, 191, 67, 0.15);
+}
+
+.top10-card:hover .top10-poster img {
+    transform: scale(1.06);
+}
+
+.top10-card:hover .top10-rank {
+    color: rgba(132, 191, 67, 0.09);
+    -webkit-text-stroke: 2px #84bf43;
+    transform: translateX(8px) scale(1.04);
+    filter: drop-shadow(0 0 12px rgba(132, 191, 67, 0.18));
+}
+
+.top10-badge {
+    position: absolute;
+    top: 29px;
+    left: 31%;
+    z-index: 4;
+    padding: 5px 10px;
+    border-radius: 30px;
+    background: #84bf43;
+    color: #101510;
+    font-size: 10px;
+    font-weight: 900;
+    border: 2px solid #101820;
+}
+
+.top10-crown {
+    position: absolute;
+    top: -12px;
+    left: 19%;
+    z-index: 5;
+    font-size: 43px;
+    color: #d7bd68;
+    transform: rotate(-12deg);
+    filter: drop-shadow(0 3px 4px #000);
+}
+
+.top10-title {
+    position: relative;
+    z-index: 3;
+    width: 85%;
+    margin: 12px 0 0 28%;
+    min-height: 42px;
+    color: white;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 19px;
+}
+
+.top10Swiper .swiper-pagination-progressbar {
+    top: auto !important;
+    bottom: 5px !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 5px !important;
+    border-radius: 20px;
+    background: #202c1c;
+}
+
+.top10Swiper .swiper-pagination-progressbar-fill {
+    background: #84bf43 !important;
+    border-radius: 20px;
+}
+
+#top10Prev,
+#top10Next {
+    transition: 0.25s ease;
+}
+
+#top10Prev:hover,
+#top10Next:hover {
+    background: #84bf43;
+    color: #101510;
+    border-color: #84bf43;
+}
+
+@media (max-width: 767px) {
+    .top10-card {
+        min-height: 340px;
+    }
+
+    .top10-rank {
+        font-size: 205px;
+        bottom: 45px;
+    }
+
+    .top10-poster {
+        width: 75%;
+        margin-left: 22%;
+    }
+
+    .top10-title {
+        margin-left: 22%;
+        width: 78%;
+        font-size: 12px;
+    }
+
+    .top10-badge {
+        left: 24%;
+    }
+
+    .top10-crown {
+        left: 12%;
+    }
+}
+</style>
+
+<main class="px-4 pb-10">
+
+<p class="sr-only">Kino olamiga xush kelibsiz</p>
+<div class="hidden" aria-hidden="true">
+    {% for story in stories %}
+    <img src="{{ story.img.url }}" alt="{{ story.story_nom }}">
+    <span>{{ story.img.name }}</span>
+    <span>{{ story.story_nom }}</span>
+    {% endfor %}
+</div>
+
+
+<section class="mx-auto max-w-[1470px] mt-8">
+
+    <div class="mb-6 flex items-center gap-4">
+        <div class="h-[68px] w-[4px] rounded-full bg-[#8BC34A]"></div>
+        <h2 class="text-[29px] font-bold text-white">Premyeralar</h2>
+    </div>
+
+    {% if main_banner %}
+
+    <div class="relative">
+
+        <div class="overflow-hidden rounded-[22px] md:rounded-[28px] border border-[#151d29] bg-[#0b1017]">
+
+            <div id="bannerTrack" class="flex transition-transform duration-500 ease-in-out">
+
+                {% for banner in main_banner %}
+
+                <div class="banner-slide relative aspect-[4/5] w-full shrink-0 md:aspect-[2/1]">
+
+                    <img class="absolute inset-0 h-full w-full object-cover"
+                        src="{{ banner.img.url }}"
+                        alt="{{ banner.banner_nom }}"
+                        draggable="false">
+
+                    <div class="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-[#070b11] via-[#070b11]/70 md:via-[#070b11]/55 to-transparent"></div>
+
+                    <div class="relative z-10 flex h-full flex-col justify-end p-5 md:max-w-[640px] md:justify-center md:p-14">
+
+                        <p class="mb-3 text-[11px] font-extrabold uppercase tracking-[.2em] text-[#84bf43] md:text-[13px]">
+                            Yangi premyera
+                        </p>
+
+                        <div class="mb-3 flex flex-wrap items-center gap-2">
+
+                            <h2 class="text-[24px] text-white">
+                                {{ banner.banner_nom }}
+                            </h2>
+
+                            <span class="rounded-lg border border-[#2a3442] bg-[#0b1017]/70 px-3 py-1 text-[13px] font-bold text-white">
+                                Kriminal
+                            </span>
+
+                            <span class="rounded-lg border border-[#2a3442] bg-[#0b1017]/70 px-3 py-1 text-[13px] font-bold text-white">
+                                18+
+                            </span>
+
+                            <span class="rounded-lg border border-[#2a3442] bg-[#0b1017]/70 px-3 py-1 text-[13px] font-bold text-[#f5c84b]">
+                                Kinopoisk 7
+                            </span>
+
+                        </div>
+
+                        <p class="mb-5 max-w-[540px] text-[14px] leading-relaxed text-[#e5e9ef] md:text-[18px]">
+                            {{ banner.banner_text }}
+                        </p>
+
+                        <a href="#"
+                            class="inline-flex h-[48px] items-center gap-3 self-start rounded-full bg-[#84bf43] px-7 font-bold text-[#0b1209] transition hover:bg-[#93cf52] md:h-[54px]">
+
+                            <i class="fa-solid fa-play text-[12px]"></i>
+                            Tomosha qilish
+
+                        </a>
+
+                    </div>
+                </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <button id="prevBanner"
+            class="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-[#84bf43] md:left-6 md:h-12 md:w-12">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
+        <button id="nextBanner"
+            class="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-[#84bf43] md:right-6 md:h-12 md:w-12">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <div id="bannerDots" class="mt-5 flex justify-center gap-2"></div>
+
+    </div>
+
+    {% else %}
+
+    <p class="rounded-2xl border border-[#1d2631] bg-[#0f151d] p-6 text-gray-300">
+        Premyeralar hozircha mavjud emas.
+    </p>
+
+    {% endif %}
+
+</section>
+{% if top10 %}
+<section class="mx-auto max-w-[1470px] mt-8 overflow-hidden">
+
+    <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+
+        <div>
+            <p class="text-[12px] font-extrabold uppercase tracking-[.12em] text-[#7bb2ff]">
+                Real vaqt reytingi
+            </p>
+
+            <h2 class="mt-1 text-[38px] font-black leading-none text-white md:text-[52px]">
+                TOP 10
+            </h2>
+
+            <p class="mt-3 text-[13px] text-[#aeb9c8] md:text-[15px]">
+                Bugun, so'nggi 7 kun va 30 kunda eng ko'p tomosha qilinganlar.
+            </p>
+        </div>
+
+        <div class="flex flex-col items-end gap-3">
+
+            <div class="flex flex-wrap justify-end gap-2" id="top10PeriodFilters">
+
+                <button type="button" data-period="kunlik"
+                    class="top10-period rounded-lg bg-[#84bf43] px-4 py-2 text-[12px] font-black text-[#101510]">
+                    Kunlik
+                </button>
+
+                <button type="button" data-period="haftalik"
+                    class="top10-period rounded-lg bg-[#222b3a] px-4 py-2 text-[12px] font-bold text-[#d8dee8]">
+                    Haftalik
+                </button>
+
+                <button type="button" data-period="oylik"
+                    class="top10-period rounded-lg bg-[#222b3a] px-4 py-2 text-[12px] font-bold text-[#d8dee8]">
+                    Oylik
+                </button>
+
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-2" id="top10CategoryFilters">
+
+                <button type="button" data-category="all"
+                    class="top10-category rounded-full bg-[#84bf43] px-4 py-2 text-[12px] font-black text-[#101510]">
+                    Barchasi
+                </button>
+
+                <button type="button" data-category="Kino"
+                    class="top10-category rounded-full bg-[#222b3a] px-4 py-2 text-[12px] font-bold text-[#d8dee8]">
+                    Kino
+                </button>
+
+                <button type="button" data-category="Serial"
+                    class="top10-category rounded-full bg-[#222b3a] px-4 py-2 text-[12px] font-bold text-[#d8dee8]">
+                    Serial
+                </button>
+
+                <button type="button" data-category="Multfilm"
+                    class="top10-category rounded-full bg-[#222b3a] px-4 py-2 text-[12px] font-bold text-[#d8dee8]">
+                    Multfilm
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="relative px-1">
+
+        <button id="top10Prev"
+            class="absolute -left-1 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#293443] bg-[#111923]/95 text-white shadow-xl md:flex">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
+        <button id="top10Next"
+            class="absolute -right-1 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#293443] bg-[#111923]/95 text-white shadow-xl md:flex">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <div class="swiper top10Swiper !px-2 !pb-10">
+
+            <div class="swiper-wrapper">
+
+                {% for item in top10 %}
+
+                <div class="swiper-slide top10-slide"
+                    data-period="{{ item.davr|lower }}"
+                    data-category="{{ item.movie.kino_categoriyasi.kino_categoriyasi|default:'Kino'|lower }}">
+
+                    <article class="top10-card">
+
+                        {% if forloop.counter == 1 %}
+                        <span class="top10-crown">♛</span>
+                        {% endif %}
+
+                        <span class="top10-rank">
+                            {{ item.tartib }}
+                        </span>
+
+                        <a class="top10-poster" href="{% url 'detail_view' item.movie.id %}">
+                            {% if item.movie.kino_rasmi %}
+                            <img src="{{ item.movie.kino_rasmi.url }}"
+                                alt="{{ item.movie.kino_nomi }}"
+                                draggable="false">
+                            {% endif %}
+                        </a>
+
+                        <span class="top10-badge">
+                            TOP {{ item.tartib }}
+                        </span>
+
+                        <h3 class="top10-title">
+                            {{ item.movie.kino_nomi }}
+                        </h3>
+                    </article>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="swiper-pagination !top-auto !bottom-0 !w-64 !left-1/2 !-translate-x-1/2"></div>
+
+        </div>
+    </div>
+
+</section>
+{% endif %}
+
+<section class="mx-auto max-w-[1470px] mt-8 px-4">
+
+    <div class="mb-6 flex items-center gap-4">
+        <div class="h-[68px] w-[4px] rounded-full bg-[#8BC34A]"></div>
+        <h2 class="text-[29px] font-bold text-white">Tarjima Kinolar</h2>
+    </div>
+
+    <div class="relative">
+
+        <div class="swiper kinoSwiper">
+
+            <div class="swiper-wrapper">
+                {% for movie in movies %}
+                <div class="swiper-slide">
+                    <a href="{% url 'detail_view' movie.id %}" class="block w-full">
+                        {% if movie.kino_rasmi %}
+                        <img class="w-full h-[475px] object-cover rounded-t-3xl"
+                            src="{{ movie.kino_rasmi.url }}"
+                            alt="{{ movie.kino_nomi }}">
+                        {% endif %}
+                        <div class="h-[66px] text-[13px] font-medium text-center p-[10px] bg-[#0C121B] rounded-b-3xl text-white">
+                            <span class="movie-rank">{{ forloop.counter }}</span>
+                            {{ movie.kino_nomi }}
+                        </div>
+                    </a>
+                </div>
+                {% empty %}
+                <p class="rounded-2xl border border-[#1d2631] bg-[#0f151d] p-6 text-gray-300">
+                    Kinolar hozircha mavjud emas.
+                </p>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <button class="kino-prev absolute -left-5 top-1/2 z-10 -translate-y-1/2 w-10 h-10 rounded-full bg-[#8BC34A] text-black text-2xl flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer">
+            ‹
+        </button>
+
+        <button class="kino-next absolute -right-5 top-1/2 z-10 -translate-y-1/2 w-10 h-10 rounded-full bg-[#8BC34A] text-black text-2xl flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer">
+            ›
+        </button>
+
+    </div>
+
+</section>
+
+<section class="mx-auto max-w-[1470px] mt-8 px-4">
+
+    <div class="mb-6 flex items-center gap-4">
+        <div class="h-[68px] w-[4px] rounded-full bg-[#8BC34A]"></div>
+        <h2 class="text-[29px] font-bold text-white">Seriallar</h2>
+    </div>
+
+    <div class="relative">
+
+        <div class="swiper kinoSwiper">
+
+            <div class="swiper-wrapper">
+
+                <div class="swiper-slide">
+                    <div class="w-full">
+                        <img class="w-full h-[475px] object-cover rounded-t-3xl"
+                            src="https://images.uzmovi.net/2026-11-19/d99790a41a00f5474f7995c39823e5b7.png"
+                            alt="">
+
+                        <div class="h-[66px] text-[13px] font-medium text-center p-[10px] bg-[#0C121B] rounded-b-3xl text-white">
+                            Soxta ayblov / Egallov 2022 premyera kino uzbek o‘zbek..
+                        </div>
+                    </div>
+                </div>
+
+                <div class="swiper-slide">
+                    <div class="w-full">
+                        <img class="w-full h-[475px] object-cover rounded-t-3xl"
+                            src="https://images.uzmovi.net/2026-11-18/3bb657912650467d22bd89c37c761bbd.png"
+                            alt="">
+
+                        <div class="h-[66px] text-[13px] font-medium text-center p-[10px] bg-[#0C121B] rounded-b-3xl text-white">
+                            Soxta ayblov / Egallov 2022 premyera kino uzbek o‘zbek..
+                        </div>
+                    </div>
+                </div>
+
+                <div class="swiper-slide">
+                    <div class="w-full">
+                        <img class="w-full h-[475px] object-cover rounded-t-3xl"
+                            src="https://images.uzmovi.net/2026-11-17/f8da4109c9d85541e122f1c56ef18a9e.png"
+                            alt="">
+
+                        <div class="h-[66px] text-[13px] font-medium text-center p-[10px] bg-[#0C121B] rounded-b-3xl text-white">
+                            Soxta ayblov / Egallov 2022 premyera kino uzbek o‘zbek..
+                        </div>
+                    </div>
+                </div>
+
+                <div class="swiper-slide">
+                    <div class="w-full">
+                        <img class="w-full h-[475px] object-cover rounded-t-3xl"
+                            src="https://images.uzmovi.net/2026-11-14/81e1d040c8d75565cae998740e3c7d05.png"
+                            alt="">
+
+                        <div class="h-[66px] text-[13px] font-medium text-center p-[10px] bg-[#0C121B] rounded-b-3xl text-white">
+                            Soxta ayblov / Egallov 2022 premyera kino uzbek o‘zbek..
+                        </div>
+                    </div>
+                </div>
+
+                <div class="swiper-slide">
+                    <div class="w-full">
+                        <img class="w-full h-[475px] object-cover rounded-t-3xl"
+                            src="https://images.uzmovi.net/2026-11-15/dd87f77ed984cf077036501fc1df86db.png"
+                            alt="">
+
+                        <div class="h-[66px] text-[13px] font-medium text-center p-[10px] bg-[#0C121B] rounded-b-3xl text-white">
+                            Soxta ayblov / Egallov 2022 premyera kino uzbek o‘zbek..
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <button class="kino-prev absolute -left-5 top-1/2 z-10 -translate-y-1/2 w-10 h-10 rounded-full bg-[#8BC34A] text-black text-2xl flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer">
+            ‹
+        </button>
+
+        <button class="kino-next absolute -right-5 top-1/2 z-10 -translate-y-1/2 w-10 h-10 rounded-full bg-[#8BC34A] text-black text-2xl flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer">
+            ›
+        </button>
+
+    </div>
+
+</section>
+
+<section class="mx-auto max-w-[1470px] mt-10 px-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <div class="lg:col-span-7 bg-[#0b1017] border border-[#151d29] rounded-[24px] p-6 relative">
+            <div class="mb-6 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="h-[38px] w-[4px] rounded-full bg-[#8BC34A]"></div>
+                    <h2 class="text-[24px] font-bold text-white">Multfilmlar</h2>
+                </div>
+            </div>
+
+            
+<div class="relative">
+    <div class="swiper multfilmSwiper overflow-hidden rounded-[20px]">
+        <div class="swiper-wrapper">
+
+            {% for multfilm in multfilmlar %}
+            <div class="swiper-slide relative">
+                <a href="{% url 'multfilm_detail_view' multfilm.id %}"
+                    class="relative block w-full h-[320px] md:h-[380px] rounded-[18px] overflow-hidden group">
+
+                    <img
+                        class="w-full h-full object-cover"
+                        src="{{ multfilm.rasm.url }}"
+                        alt="{{ multfilm.nomi }}"
+                    >
+
+                    <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+                        <div class="w-14 h-14 rounded-full bg-[#8BC34A]/90 text-black flex items-center justify-center shadow-lg transition transform group-hover:scale-110 cursor-pointer">
+                            <i class="fa-solid fa-play text-lg ml-1"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <div class="mt-3 text-[14px] font-medium text-white px-1">
+                    {{ multfilm.nomi }}
+                </div>
+            </div>
+
+            {% empty %}
+            <div class="swiper-slide">
+                <div class="h-[320px] flex items-center justify-center text-white">
+                    Hozircha multfilmlar mavjud emas.
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <button class="multfilm-prev absolute -left-3 top-[42%] z-10 -translate-y-1/2 w-9 h-9 rounded-full bg-[#151d29] border border-[#263345] text-white flex items-center justify-center hover:bg-[#8BC34A] hover:text-black transition cursor-pointer">
+        <i class="fa-solid fa-chevron-left text-xs"></i>
+    </button>
+
+    <button class="multfilm-next absolute -right-3 top-[42%] z-10 -translate-y-1/2 w-9 h-9 rounded-full bg-[#151d29] border border-[#263345] text-white flex items-center justify-center hover:bg-[#8BC34A] hover:text-black transition cursor-pointer">
+        <i class="fa-solid fa-chevron-right text-xs"></i>
+    </button>
+</div>
+
+        </div>
+
+        
+<div class="lg:col-span-5 bg-[#0b1017] border border-[#151d29] rounded-[24px] p-6 flex flex-col justify-between">
+    <div>
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#7bb2ff]">Kino olamidan</span>
+                <h3 class="text-[20px] font-bold text-white">Kino yangiliklari</h3>
+            </div>
+            <a href="{% url 'yangililar' %}" class="text-[12px] font-semibold text-[#8BC34A] hover:underline flex items-center gap-1">
+                Barchasi <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </a>
+        </div>
+
+        {% if yangiliklar %}
+        {% with yangilik=yangiliklar.0 %}
+        <article class="block relative rounded-[18px] overflow-hidden mb-4 border border-[#1f2c3d]">
+            <div class="relative h-[180px] w-full">
+                <img src="{{ yangilik.rasm.url }}" alt="{{ yangilik.sarlavha }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0b1017] via-[#0b1017]/60 to-transparent"></div>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 p-4">
+                <span class="text-[10px] font-extrabold text-[#8BC34A] uppercase tracking-wider bg-[#8BC34A]/10 px-2 py-0.5 rounded">{{ yangilik.kategoriya }}</span>
+                <h4 class="text-[14px] font-bold text-white mt-1 leading-snug line-clamp-2">{{ yangilik.sarlavha }}</h4>
+                <span class="text-[11px] text-[#94a3b8] mt-1 inline-block hover:text-white">O'qish ↗</span>
+            </div>
+        </article>
+        {% endwith %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {% for yangilik in yangiliklar|slice:"1:3" %}
+            <article class="bg-[#111822] border border-[#1b2636] rounded-xl p-3 flex gap-3 items-center">
+                <img src="{{ yangilik.rasm.url }}" class="w-12 h-12 rounded-lg object-cover shrink-0" alt="{{ yangilik.sarlavha }}">
+                <div class="overflow-hidden">
+                    <span class="text-[9px] text-[#8BC34A] font-semibold">{{ yangilik.kategoriya }}</span>
+                    <h5 class="text-[12px] font-bold text-white line-clamp-2 group-hover:text-[#8BC34A] transition">{{ yangilik.sarlavha }}</h5>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        {% else %}
+      
+        {% endif %}
+    </div>
+</div>
+
+
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const top10Element = document.querySelector('.top10Swiper');
+    let top10Swiper = null;
+
+    if (top10Element) {
+        top10Swiper = new Swiper(top10Element, {
+            slidesPerView: 1.25,
+            slidesPerGroup: 1,
+            spaceBetween: 15,
+            speed: 650,
+            grabCursor: true,
+            watchOverflow: true,
+            loop: false,
+
+            navigation: {
+                nextEl: '#top10Next',
+                prevEl: '#top10Prev'
+            },
+
+            pagination: {
+                el: '.top10Swiper .swiper-pagination',
+                type: 'progressbar'
+            },
+
+            breakpoints: {
+                480: {
+                    slidesPerView: 2,
+                    slidesPerGroup: 1,
+                    spaceBetween: 18
+                },
+                768: {
+                    slidesPerView: 3,
+                    slidesPerGroup: 1,
+                    spaceBetween: 20
+                },
+                1100: {
+                    slidesPerView: 4,
+                    slidesPerGroup: 1,
+                    spaceBetween: 24
+                }
+            }
+        });
+    }
+
+    let selectedPeriod = 'kunlik';
+    let selectedCategory = 'all';
+
+    const top10Slides = document.querySelectorAll('.top10-slide');
+    const periodButtons = document.querySelectorAll('.top10-period');
+    const categoryButtons = document.querySelectorAll('.top10-category');
+
+    function filterTop10() {
+        top10Slides.forEach(function (slide) {
+            const periodMatches = slide.dataset.period === selectedPeriod;
+
+            const categoryMatches =
+                selectedCategory === 'all' ||
+                slide.dataset.category.includes(selectedCategory.toLowerCase());
+
+            slide.style.display = periodMatches && categoryMatches ? '' : 'none';
+        });
+
+        if (top10Swiper) {
+            top10Swiper.update();
+            top10Swiper.slideTo(0);
+        }
+    }
+
+    periodButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            selectedPeriod = button.dataset.period;
+
+            periodButtons.forEach(function (item) {
+                item.className = 'top10-period rounded-lg bg-[#222b3a] px-4 py-2 text-[12px] font-bold text-[#d8dee8]';
+            });
+
+            button.className = 'top10-period rounded-lg bg-[#84bf43] px-4 py-2 text-[12px] font-black text-[#101510]';
+
+            filterTop10();
+        });
+    });
+
+    categoryButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            selectedCategory = button.dataset.category;
+
+            categoryButtons.forEach(function (item) {
+                item.className = 'top10-category rounded-full bg-[#222b3a] px-4 py-2 text-[12px] font-bold text-[#d8dee8]';
+            });
+
+            button.className = 'top10-category rounded-full bg-[#84bf43] px-4 py-2 text-[12px] font-black text-[#101510]';
+
+            filterTop10();
+        });
+    });
+
+    filterTop10();
+
+    const slides = document.querySelectorAll('.banner-slide');
+    const track = document.getElementById('bannerTrack');
+    const dotsContainer = document.getElementById('bannerDots');
+    const prevButton = document.getElementById('prevBanner');
+    const nextButton = document.getElementById('nextBanner');
+
+    if (track && slides.length) {
+        let currentIndex = 0;
+
+        function renderDots() {
+            if (!dotsContainer) return;
+
+            dotsContainer.innerHTML = '';
+
+            slides.forEach(function (_, index) {
+                const dot = document.createElement('button');
+
+                dot.type = 'button';
+                dot.setAttribute('aria-label', 'Slide ' + (index + 1));
+
+                dot.className = 'h-2.5 w-2.5 rounded-full ' +
+                    (index === currentIndex ? 'bg-[#84bf43]' : 'bg-white/30');
+
+                dot.addEventListener('click', function () {
+                    goToSlide(index);
+                });
+
+                dotsContainer.appendChild(dot);
+            });
+        }
+
+        function goToSlide(index) {
+            currentIndex = (index + slides.length) % slides.length;
+
+            track.style.transform = 'translateX(-' + (currentIndex * 100) + '%)';
+
+            renderDots();
+        }
+
+        if (prevButton) {
+            prevButton.addEventListener('click', function () {
+                goToSlide(currentIndex - 1);
+            });
+        }
+
+        if (nextButton) {
+            nextButton.addEventListener('click', function () {
+                goToSlide(currentIndex + 1);
+            });
+        }
+
+        renderDots();
+
+        setInterval(function () {
+            goToSlide(currentIndex + 1);
+        }, 4000);
+    }
+
+    document.querySelectorAll('.kinoSwiper').forEach(function (element) {
+        const section = element.closest('.relative');
+
+        new Swiper(element, {
+            slidesPerView: 1,
+            spaceBetween: 15,
+            loop: true,
+            grabCursor: true,
+
+            navigation: {
+                nextEl: section.querySelector('.kino-next'),
+                prevEl: section.querySelector('.kino-prev')
+            },
+
+            breakpoints: {
+                640: {
+                    slidesPerView: 2,
+                    spaceBetween: 20
+                },
+                1024: {
+                    slidesPerView: 3,
+                    spaceBetween: 25
+                },
+                1280: {
+                    slidesPerView: 4,
+                    spaceBetween: 30
+                }
+            }
+        });
+    });
+
+    const multfilmEl = document.querySelector('.multfilmSwiper');
+    if (multfilmEl) {
+        const parentSection = multfilmEl.closest('.relative');
+        new Swiper(multfilmEl, {
+            slidesPerView: 1,
+            spaceBetween: 15,
+            loop: true,
+            grabCursor: true,
+            navigation: {
+                nextEl: parentSection.querySelector('.multfilm-next'),
+                prevEl: parentSection.querySelector('.multfilm-prev')
+            }
+        });
+    }
+
+});
+</script>
+
+</main>
+
+{% endblock %}

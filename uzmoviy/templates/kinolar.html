@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="min-h-screen p-[30px]">
+
+    <div class="w-[900px] h-[80px] bg-[#0F1822] flex items-center p-[15px] justify-between rounded-[15px]">
+        <h1 class="text-white text-[28px] font-bold">
+            {% if selected_country %}
+            {{ selected_country.mamlakat_nomi }}
+            {% elif selected_category %}
+            {{ selected_category.kino_categoriyasi }}
+            {% else %}
+            Barcha kinolar
+            {% endif %}
+        </h1>
+    </div>
+
+    <div class="flex flex-wrap gap-[30px] mt-[15px]">
+        {% for item in movies %}
+        <a href="{% url 'detail_view' item.id %}"
+            class="w-[200px] bg-[#101923] rounded-[15px] p-[10px] hover:scale-105 transition">
+            <img src="{{ item.kino_rasmi.url }}" class="w-full h-[260px] object-cover rounded-[12px]">
+            <h2 class="text-white font-bold mt-[10px]">
+                {{ item.kino_nomi }}
+            </h2>
+            <p class="text-gray-400 text-[12px] mt-[5px]">
+                {{ item.yil.yil }}
+            </p>
+        </a>
+        {% empty %}
+        <p class="text-gray-400">
+            Bu bo‘limda hozircha kinolar mavjud emas.
+        </p>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}
