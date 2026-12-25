@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | UZMOVI Admin{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/uzmovi-admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name">
+    <a href="{% url 'admin:index' %}" class="admin-brand">
+      <span class="admin-brand-mark" aria-hidden="true">U</span>
+      <span class="admin-brand-copy"><strong>UZMOVI</strong><small>BOSHQARUV PANELI</small></span>
+    </a>
+  </div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

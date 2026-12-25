@@ -15,6 +15,7 @@ from .models import (
     MultfilmAktyor,
     MultfilmQisqaVideo,
     Yili,
+    Reklama,
 )
 
 
@@ -108,3 +109,11 @@ class YangiliklarAdmin(admin.ModelAdmin):
     list_filter = ("kategoriya", "sana")
     readonly_fields = ("sana",)
     ordering = ("-sana",)
+
+
+@admin.register(Reklama)
+class ReklamaAdmin(admin.ModelAdmin):
+    list_display = ("nomi", "video", "tartib", "faol")
+    list_editable = ("tartib", "faol")
+    list_filter = ("faol",)
+    search_fields = ("nomi",)

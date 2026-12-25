@@ -3,6 +3,7 @@ from .views import *
 
 urlpatterns = [
     path("", splash, name="splash"),
+    path("admin-panel/", custom_admin_dashboard, name="admin_panel"),
     path('home/', home, name='home'),
     path('nav/', nav, name='nav'),
     path('yangililar/', yangililar, name='yangililar'),

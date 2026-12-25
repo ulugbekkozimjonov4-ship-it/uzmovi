@@ -1,4 +1,9 @@
+from io import BytesIO
+import os
+import tempfile
+from PIL import Image
 from django.test import TestCase
+from django.test import override_settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.contrib.auth import get_user_model
 from django.contrib import admin
@@ -6,6 +11,322 @@ from .models import *
 
 
 class YiliAdminTests(TestCase):
+    def test_dashboard_can_delete_advertisement_and_video(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username='delete-ad-admin',
+            email='delete-ad@example.com',
+            password='test-password',
+        )
+        self.client.force_login(admin_user)
+        video = SimpleUploadedFile(
+            'delete-ad.mp4',
+            b'video-data',
+            content_type='video/mp4',
+        )
+
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                advertisement = Reklama.objects.create(
+                    nomi='O‘chiriladigan reklama',
+                    video=video,
+                    tartib=1,
+                    faol=True,
+                )
+                video_path = advertisement.video.path
+
+                response = self.client.post('/admin-panel/', {
+                    'action': 'delete_advertisement',
+                    'advertisement_id': advertisement.pk,
+                })
+
+                self.assertRedirects(response, '/admin/')
+                self.assertFalse(Reklama.objects.filter(nomi='O‘chiriladigan reklama').exists())
+                self.assertFalse(os.path.exists(video_path))
+
+    def test_dashboard_advertisement_requires_video(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username='advertisement-admin',
+            email='advertisement@example.com',
+            password='test-password',
+        )
+        self.client.force_login(admin_user)
+
+        video = SimpleUploadedFile(
+            'advertisement.mp4',
+            b'video-data',
+            content_type='video/mp4',
+        )
+
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                response = self.client.post('/admin-panel/', {
+                    'action': 'add_advertisement',
+                    'nomi': 'UZMOVI reklama',
+                    'video': video,
+                    'havola': 'https://example.com',
+                    'tartib': '1',
+                    'faol': 'on',
+                })
+
+                self.assertRedirects(response, '/admin/')
+                advertisement = Reklama.objects.get(nomi='UZMOVI reklama')
+                self.assertTrue(advertisement.faol)
+                home_response = self.client.get('/home/')
+                self.assertContains(home_response, 'UZMOVI reklama')
+                self.assertContains(home_response, 'https://example.com')
+
+    def test_dashboard_can_add_video_advertisement_to_bottom_left(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username='video-ad-admin',
+            email='video-ad@example.com',
+            password='test-password',
+        )
+        self.client.force_login(admin_user)
+        video = SimpleUploadedFile(
+            'advertisement.mp4',
+            b'video-data',
+            content_type='video/mp4',
+        )
+
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                response = self.client.post('/admin-panel/', {
+                    'action': 'add_advertisement',
+                    'nomi': 'Video reklama',
+                    'video': video,
+                    'havola': 'https://example.com/video',
+                    'tartib': '1',
+                    'faol': 'on',
+                })
+
+                self.assertRedirects(response, '/admin/')
+                advertisement = Reklama.objects.get(nomi='Video reklama')
+                self.assertTrue(advertisement.video)
+                home_response = self.client.get('/home/')
+                self.assertContains(home_response, 'floating-ad')
+                self.assertContains(home_response, '<video', html=False)
+                self.assertContains(home_response, 'advertisement.mp4')
+                self.assertContains(home_response, 'closeFloatingAdvertisement')
+                self.assertContains(home_response, '10000')
+                self.assertContains(home_response, "addEventListener('ended'")
+
+    def test_admin_login_first_requires_pin(self):
+        response = self.client.get('/admin/login/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'UZMOVI')
+        self.assertContains(response, 'id="pin-form"')
+        self.assertContains(response, 'name="pin"')
+        self.assertContains(response, 'admin/css/uzmovi-login.css')
+
+    def test_admin_login_accepts_configured_pin_then_shows_credentials(self):
+        response = self.client.post('/admin/login/', {'pin': '1202'})
+
+        self.assertRedirects(response, '/admin/', fetch_redirect_response=False)
+
+        response = self.client.get('/admin/login/')
+        self.assertContains(response, 'id="login-form"')
+        self.assertContains(response, 'class="password-toggle"')
+
+    def test_admin_login_rejects_wrong_pin(self):
+        response = self.client.post('/admin/login/', {'pin': '0000'})
+
+        self.assertContains(response, 'Raqamli parol noto‘g‘ri.')
+
+    @override_settings(ADMIN_PIN='2468')
+    def test_admin_login_uses_overridden_pin_setting(self):
+        wrong_response = self.client.post('/admin/login/', {'pin': '1202'})
+        self.assertContains(wrong_response, 'Raqamli parol noto‘g‘ri.')
+
+        response = self.client.post('/admin/login/', {'pin': '2468'})
+        self.assertRedirects(response, '/admin/', fetch_redirect_response=False)
+
+    def test_admin_login_accepts_credentials_after_pin(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username='secure-admin',
+            email='secure@example.com',
+            password='Secure!Password_9',
+        )
+        self.client.post('/admin/login/', {'pin': '1202'})
+
+        response = self.client.post('/admin/login/', {
+            'username': 'secure@example.com',
+            'password': 'Secure!Password_9',
+            'next': '/admin/',
+        })
+
+        self.assertRedirects(response, '/admin/', fetch_redirect_response=False)
+        self.assertTrue(response.wsgi_request.user.is_authenticated)
+        self.assertEqual(response.wsgi_request.user.pk, admin_user.pk)
+
+    def test_admin_dashboard_uses_uzmovi_branding(self):
+        user = get_user_model().objects.create_superuser(
+            username='dashboard-admin',
+            email='dashboard@example.com',
+            password='test-password',
+        )
+        self.client.force_login(user)
+
+        response = self.client.get('/admin/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'admin.html')
+        self.assertContains(response, 'Boshqaruv paneli')
+        self.assertContains(response, 'Kinolar')
+        self.assertContains(response, 'id="usersTable"')
+
+    def test_dashboard_user_creation_saves_user_to_database(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username='dashboard-admin',
+            email='dashboard@example.com',
+            password='test-password',
+        )
+        self.client.force_login(admin_user)
+
+        response = self.client.post('/admin-panel/', {
+            'action': 'add_user',
+            'username': 'new-viewer',
+            'email': 'viewer@example.com',
+            'password1': 'Valid!Passphrase_9',
+            'password2': 'Valid!Passphrase_9',
+        })
+
+        self.assertRedirects(response, '/admin/')
+        created_user = get_user_model().objects.get(username='new-viewer')
+        self.assertEqual(created_user.email, 'viewer@example.com')
+        self.assertTrue(created_user.check_password('Valid!Passphrase_9'))
+
+    def test_dashboard_content_forms_save_movies_news_and_cartoons(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username='dashboard-admin',
+            email='dashboard@example.com',
+            password='test-password',
+        )
+        self.client.force_login(admin_user)
+        genre = Janri.objects.create(janr_nomi='Drama')
+        year = Yili.objects.create(yil=2026)
+        country = Mamlakati.objects.create(mamlakat_nomi='O‘zbekiston')
+        language = Tili.objects.create(til_nomi='O‘zbek')
+        category = Categoriya.objects.create(kino_categoriyasi='Film')
+
+        def image_upload(filename):
+            image_data = BytesIO()
+            Image.new('RGB', (1, 1), color='blue').save(image_data, format='PNG')
+            return SimpleUploadedFile(
+                filename,
+                image_data.getvalue(),
+                content_type='image/png',
+            )
+
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                responses = (
+                    self.client.post('/admin-panel/', {
+                        'action': 'add_movie',
+                        'kino_nomi': 'Dashboard filmi',
+                        'kino_rasmi': image_upload('movie.png'),
+                        'kino_haqida_qisqacha': 'Paneldan qo‘shildi',
+                        'janri': genre.pk,
+                        'yil': year.pk,
+                        'mamlakat': country.pk,
+                        'tili': language.pk,
+                        'kino_categoriyasi': category.pk,
+                    }),
+                    self.client.post('/admin-panel/', {
+                        'action': 'add_news',
+                        'sarlavha': 'Dashboard yangiligi',
+                        'rasm': image_upload('news.png'),
+                        'kategoriya': 'Premyera',
+                        'matn': 'Yangilik matni',
+                    }),
+                    self.client.post('/admin-panel/', {
+                        'action': 'add_cartoon',
+                        'nomi': 'Dashboard multfilmi',
+                        'rasm': image_upload('cartoon.png'),
+                        'tartib': 1,
+                    }),
+                )
+
+        for response, form_name in zip(
+            responses,
+            ('movie_form', 'news_form', 'cartoon_form'),
+        ):
+            self.assertEqual(
+                response.status_code,
+                302,
+                response.context[form_name].errors if response.status_code == 200 else '',
+            )
+            self.assertEqual(response.url, '/admin/')
+
+        self.assertTrue(Movies.objects.filter(kino_nomi='Dashboard filmi').exists())
+        self.assertTrue(Yangiliklar.objects.filter(sarlavha='Dashboard yangiligi').exists())
+        self.assertTrue(MultfilmSwiper.objects.filter(nomi='Dashboard multfilmi').exists())
+
+    def test_invalid_content_form_reopens_modal_without_leaving_dashboard(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username='dashboard-admin',
+            email='dashboard@example.com',
+            password='test-password',
+        )
+        self.client.force_login(admin_user)
+
+        response = self.client.post('/admin-panel/', {'action': 'add_movie'})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'admin.html')
+        self.assertContains(response, 'class="modal show" id="movieModal"')
+
+    def test_dashboard_requires_staff_login(self):
+        response = self.client.get('/admin-panel/')
+
+        self.assertRedirects(
+            response,
+            '/admin/login/?next=/admin-panel/',
+            fetch_redirect_response=False,
+        )
+
+    def test_dashboard_user_deletion_removes_user_from_database(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username='dashboard-admin',
+            email='dashboard@example.com',
+            password='test-password',
+        )
+        viewer = get_user_model().objects.create_user(
+            username='viewer',
+            email='viewer@example.com',
+            password='viewer-password',
+        )
+        self.client.force_login(admin_user)
+
+        response = self.client.post('/admin-panel/', {
+            'action': 'delete_user',
+            'user_id': viewer.pk,
+        })
+
+        self.assertRedirects(response, '/admin/')
+        self.assertFalse(get_user_model().objects.filter(pk=viewer.pk).exists())
+
+    def test_dashboard_cannot_delete_staff_user(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username='dashboard-admin',
+            email='dashboard@example.com',
+            password='test-password',
+        )
+        staff_user = get_user_model().objects.create_user(
+            username='other-staff',
+            email='staff@example.com',
+            password='staff-password',
+            is_staff=True,
+        )
+        self.client.force_login(admin_user)
+
+        self.client.post('/admin-panel/', {
+            'action': 'delete_user',
+            'user_id': staff_user.pk,
+        })
+
+        self.assertTrue(get_user_model().objects.filter(pk=staff_user.pk).exists())
+
     def test_admin_can_add_year(self):
         user = get_user_model().objects.create_superuser(
             username='admin',

@@ -205,3 +205,19 @@ class Yangiliklar(models.Model):
 
     def __str__(self):
         return self.sarlavha
+
+
+class Reklama(models.Model):
+    video = models.FileField(upload_to="reklama/video", blank=True, null=True)
+    nomi = models.CharField(max_length=200)
+    havola = models.URLField(blank=True)
+    tartib = models.PositiveIntegerField(default=1)
+    faol = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("tartib", "-id")
+        verbose_name = "Reklama"
+        verbose_name_plural = "Reklamalar"
+
+    def __str__(self):
+        return self.nomi

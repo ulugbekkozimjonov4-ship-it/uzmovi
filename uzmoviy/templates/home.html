@@ -12,6 +12,77 @@
     min-width: 100%;
 }
 
+.floating-ad {
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    z-index: 60;
+    width: 360px;
+    max-width: calc(100vw - 36px);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    background: #080d13;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+}
+
+.floating-ad[hidden] {
+    display: none;
+}
+
+.floating-ad video,
+.floating-ad img {
+    width: 100%;
+    height: 225px;
+    display: block;
+    object-fit: cover;
+}
+
+.floating-ad-close {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.72);
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.floating-ad-label {
+    position: absolute;
+    left: 7px;
+    bottom: 7px;
+    z-index: 2;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.72);
+    padding: 4px 7px;
+    color: #fff;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+@media (max-width: 640px) {
+    .floating-ad {
+        left: 10px;
+        bottom: 10px;
+        width: 240px;
+        max-width: calc(100vw - 20px);
+    }
+
+    .floating-ad video,
+    .floating-ad img {
+        height: 150px;
+    }
+}
+
 .top10Swiper {
     overflow: hidden;
     padding: 18px 8px 35px !important;
@@ -610,7 +681,6 @@
 </div>
 
         </div>
-
         
 <div class="lg:col-span-5 bg-[#0b1017] border border-[#151d29] rounded-[24px] p-6 flex flex-col justify-between">
     <div>
@@ -866,6 +936,77 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 });
+</script>
+
+{% if reklamalar %}
+{% for reklama in reklamalar %}
+<aside class="floating-ad" id="floatingAdvertisement{{ forloop.counter0 }}" data-ad-index="{{ forloop.counter0 }}"
+    aria-label="{{ reklama.nomi }}"{% if not forloop.first %} hidden{% endif %}>
+    <button type="button" class="floating-ad-close" aria-label="Reklamani yopish"
+        onclick="closeFloatingAdvertisement()">×</button>
+    {% if reklama.havola %}
+    <a href="{{ reklama.havola }}" target="_blank" rel="noopener noreferrer"
+        aria-label="{{ reklama.nomi }}">
+    {% endif %}
+        {% if reklama.video %}
+        <video src="{{ reklama.video.url }}" autoplay muted playsinline controls preload="metadata"
+            aria-label="{{ reklama.nomi }}"></video>
+        {% endif %}
+    {% if reklama.havola %}
+    </a>
+    {% endif %}
+    <span class="floating-ad-label">REKLAMA</span>
+</aside>
+{% endfor %}
+{% endif %}
+
+<script>
+(function () {
+    const advertisements = Array.from(document.querySelectorAll('.floating-ad'));
+    if (!advertisements.length) return;
+
+    let currentIndex = 0;
+    let reopenTimer = null;
+
+    function pauseCurrentVideo() {
+        const video = advertisements[currentIndex].querySelector('video');
+        if (video) video.pause();
+    }
+
+    function showAdvertisement(index) {
+        advertisements.forEach(function (advertisement, advertisementIndex) {
+            advertisement.hidden = advertisementIndex !== index;
+        });
+
+        currentIndex = index;
+        const currentVideo = advertisements[currentIndex].querySelector('video');
+        if (currentVideo) {
+            currentVideo.currentTime = 0;
+            currentVideo.play().catch(function () {});
+        }
+    }
+
+    window.closeFloatingAdvertisement = function () {
+        pauseCurrentVideo();
+        advertisements[currentIndex].hidden = true;
+
+        if (reopenTimer) clearTimeout(reopenTimer);
+        reopenTimer = setTimeout(function () {
+            showAdvertisement((currentIndex + 1) % advertisements.length);
+        }, 10000);
+    };
+
+    advertisements.forEach(function (advertisement, index) {
+        const video = advertisement.querySelector('video');
+        if (video) {
+            video.addEventListener('ended', function () {
+                showAdvertisement((index + 1) % advertisements.length);
+            });
+        }
+    });
+
+    showAdvertisement(0);
+})();
 </script>
 
 </main>

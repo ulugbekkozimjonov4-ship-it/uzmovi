@@ -1,0 +1,69 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}Xavfsizlik kodi | UZMOVI Admin{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/login.css' %}">
+  <link rel="stylesheet" href="{% static 'admin/css/uzmovi-login.css' %}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="login-shell">
+  <section class="login-showcase" aria-label="UZMOVI boshqaruv paneli">
+    <a href="{% url 'admin:index' %}" class="login-brand">
+      <span class="login-brand-mark" aria-hidden="true">U</span>
+      <span><strong>UZMOVI</strong><small>STUDIO • ADMIN</small></span>
+    </a>
+  </section>
+
+  <section class="login-panel" aria-labelledby="pin-title">
+    <div class="login-card">
+      <div class="login-card-heading">
+        <span class="login-kicker">XAVFSIZLIK KODI</span>
+        <h2 id="pin-title">Raqamli parolni kiriting.</h2>
+        <p>Davom etishdan oldin admin panel kodingizni tasdiqlang.</p>
+      </div>
+
+      <form action="{{ app_path|default:'' }}" method="post" id="pin-form">
+        {% csrf_token %}
+        <div class="login-field">
+          <label for="id_pin">Raqamli parol</label>
+          <input
+            type="password"
+            name="pin"
+            id="id_pin"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="off"
+            required
+            autofocus
+          >
+          <input type="hidden" name="next" value="{{ next }}">
+        </div>
+
+        {% if pin_error %}
+          <p class="errornote">{{ pin_error }}</p>
+        {% endif %}
+
+        <button type="submit" class="login-submit">
+          <span>Davom etish</span>
+        </button>
+      </form>
+
+      <div class="login-security">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Ikki bosqichli admin himoyasi.</span>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

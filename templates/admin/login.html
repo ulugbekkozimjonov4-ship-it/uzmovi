@@ -1,0 +1,119 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% if form.errors %}{% translate "Error:" %} {% endif %}Kirish | UZMOVI Admin{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/login.css' %}">
+  <link rel="stylesheet" href="{% static 'admin/css/uzmovi-login.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <script src="{% static 'admin/js/uzmovi-login.js' %}" defer></script>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="login-shell">
+  <section class="login-showcase" aria-label="UZMOVI boshqaruv paneli">
+    <a href="{% url 'admin:index' %}" class="login-brand">
+      <span class="login-brand-mark" aria-hidden="true">U</span>
+      <span><strong>UZMOVI</strong><small>STUDIO • ADMIN</small></span>
+    </a>
+
+    <div class="showcase-copy">
+      <span class="showcase-eyebrow"><span></span> SIZNING KINO OLAMINGIZ</span>
+      <h1>Har bir hikoya<br>shu yerdan boshlanadi.</h1>
+      <p>UZMOVI kontentini boshqarish uchun yagona makon. Tizimga kiring va ishni davom ettiring.</p>
+      <div class="showcase-tags" aria-label="Panel imkoniyatlari">
+        <span>FILMLAR</span><span>PREMYERALAR</span><span>YANGILIKLAR</span>
+      </div>
+      <div class="showcase-preview" aria-hidden="true">
+        <div class="preview-top"><span></span><span></span><span></span><b>UZMOVI / STUDIO</b></div>
+        <div class="preview-content">
+          <div class="preview-art"><span>YANGI PREMYERA</span></div>
+          <div class="preview-details"><i></i><i></i><i></i><span>HOZIR BOSHQA RUHSDA</span></div>
+        </div>
+        <div class="preview-status"><span></span> HAMMASI JOYIDA <b>● ● ●</b></div>
+      </div>
+    </div>
+
+    <div class="showcase-footer">
+      <span class="secure-indicator"></span>
+      <span>Xavfsiz boshqaruv muhiti</span>
+      <span class="showcase-version">UZMOVI · ADMIN</span>
+    </div>
+  </section>
+
+  <section class="login-panel" aria-labelledby="login-title">
+    <div class="login-card">
+      <div class="login-card-heading">
+        <span class="login-kicker">ADMIN STUDIO</span>
+        <h2 id="login-title">Yana ko‘rishganimizdan xursandmiz.</h2>
+        <p>Davom etish uchun hisob ma’lumotlaringizni kiriting.</p>
+      </div>
+
+      <div id="content-main">
+        {% if form.errors and not form.non_field_errors %}
+          <p class="errornote">{% translate "Please correct the error below." %}</p>
+        {% endif %}
+        {% if form.non_field_errors %}
+          {% for error in form.non_field_errors %}
+            <p class="errornote">{{ error }}</p>
+          {% endfor %}
+        {% endif %}
+
+        {% if user.is_authenticated %}
+          <p class="errornote">
+            {% blocktranslate trimmed %}
+              You are authenticated as {{ username }}, but are not authorized to access this page. Would you like to login to a different account?
+            {% endblocktranslate %}
+          </p>
+        {% endif %}
+
+        <form action="{{ app_path }}" method="post" id="login-form">
+          {% csrf_token %}
+          <div class="login-field">
+            <label for="{{ form.username.id_for_label }}">Email yoki login</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+          </div>
+          <div class="login-field password-field">
+            <label for="{{ form.password.id_for_label }}">Parol</label>
+            <div class="password-input-wrap">
+              {{ form.password }}
+              <button type="button" class="password-toggle" aria-label="Parolni ko‘rsatish" aria-pressed="false" aria-controls="id_password">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            {{ form.password.errors }}
+            <input type="hidden" name="next" value="{{ next }}">
+          </div>
+          {% url 'admin_password_reset' as password_reset_url %}
+          {% if password_reset_url %}
+            <div class="password-reset-link"><a href="{{ password_reset_url }}">Parolni unutdingizmi?</a></div>
+          {% endif %}
+          <button type="submit" class="login-submit">
+            <span>Tizimga kirish</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="login-security">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Hisobingiz himoyalangan ulanish orqali boshqariladi.</span>
+      </div>
+    </div>
+    <p class="login-copyright">© {% now "Y" %} UZMOVI. Barcha huquqlar himoyalangan.</p>
+  </section>
+</div>
+{% endblock %}

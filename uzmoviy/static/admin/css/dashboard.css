@@ -1,0 +1,306 @@
+body.dashboard {
+  background:
+    radial-gradient(circle at 92% 8%, rgb(104 87 232 / 8%), transparent 24rem),
+    #f4f6fb;
+}
+
+.dashboard .main,
+.dashboard #content {
+  min-width: 0;
+}
+
+.dashboard .content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  padding: 34px clamp(20px, 3.2vw, 48px) 48px;
+}
+
+.dashboard #content {
+  display: grid;
+  width: 100%;
+  max-width: 1500px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: start;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.dashboard .titles-and-tools {
+  max-width: 1500px;
+  margin: 0 auto 24px;
+  padding: 0 0 20px;
+  border-bottom: 1px solid #e8ebf3;
+}
+
+.dashboard .titles h1 {
+  margin: 0;
+  color: #1a2030;
+  font-size: 28px;
+  font-weight: 790;
+  letter-spacing: -1px;
+}
+
+.dashboard #content-main {
+  float: none;
+  width: auto;
+  min-width: 0;
+}
+
+.dashboard .app-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dashboard #content-main .module {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #e7eaf2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 9px 28px rgb(38 45 67 / 5%);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.dashboard #content-main .module:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgb(38 45 67 / 8%);
+}
+
+.dashboard #content-main .module caption {
+  min-height: 54px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  border-bottom: 1px solid #edf0f5;
+  background:
+    linear-gradient(90deg, rgb(105 87 232 / 7%), transparent 42%);
+  color: #30394d;
+  font-size: 13px;
+  font-weight: 780;
+  letter-spacing: 0.15px;
+  text-transform: none;
+}
+
+.dashboard #content-main .module caption a {
+  color: #30394d;
+  text-decoration: none;
+}
+
+.dashboard #content-main .module caption a::before {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  margin-right: 9px;
+  place-items: center;
+  border-radius: 9px;
+  background: #efedff;
+  color: #6654dc;
+  content: "U";
+  font-size: 12px;
+  font-weight: 850;
+  vertical-align: middle;
+}
+
+.dashboard #content-main .module table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.dashboard #content-main .module table th,
+.dashboard #content-main .module table td {
+  height: 50px;
+  box-sizing: border-box;
+  padding: 9px 14px 9px 18px;
+  border-bottom: 1px solid #f0f2f6;
+  background: #fff;
+  color: #485268;
+  font-size: 12px;
+}
+
+.dashboard #content-main .module table tr:last-child th,
+.dashboard #content-main .module table tr:last-child td {
+  border-bottom: 0;
+}
+
+.dashboard #content-main .module table tr:hover th,
+.dashboard #content-main .module table tr:hover td {
+  background: #fafaff;
+}
+
+.dashboard #content-main .module table th {
+  font-weight: 650;
+  text-align: left;
+}
+
+.dashboard #content-main .module table th a {
+  color: #343d51;
+  text-decoration: none;
+}
+
+.dashboard #content-main .module table th a:hover {
+  color: #6251d6;
+}
+
+.dashboard #content-main .module table td {
+  width: 88px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dashboard #content-main .module table td a {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  justify-content: center;
+  margin-left: 3px;
+  padding: 4px 7px;
+  border: 1px solid #e8e6fa;
+  border-radius: 7px;
+  background: #f8f7ff;
+  color: #6251d6;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.dashboard #content-main .module table td a:hover {
+  border-color: #cbc5f5;
+  background: #eeebff;
+  color: #4f40bc;
+}
+
+.dashboard #content-main .module table td .addlink,
+.dashboard #content-main .module table td .changelink {
+  background-image: none;
+  padding-left: 7px;
+}
+
+.dashboard #content-related {
+  position: static;
+  float: none;
+  width: auto;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #e7eaf2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 9px 28px rgb(38 45 67 / 5%);
+}
+
+.dashboard #content-related .module {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dashboard #content-related .module h2 {
+  margin: 0;
+  padding: 17px 18px;
+  border-bottom: 1px solid #eceff5;
+  background: #fff;
+  color: #30394d;
+  font-size: 12px;
+  font-weight: 790;
+}
+
+.dashboard #content-related h3 {
+  margin: 16px 18px 7px;
+  color: #969dad;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.dashboard #content-related .actionlist {
+  margin: 0;
+  padding: 0 18px 14px;
+}
+
+.dashboard #content-related .actionlist li {
+  position: relative;
+  margin: 0;
+  padding: 11px 0 11px 14px;
+  border-bottom: 1px solid #f1f2f6;
+  color: #596277;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.dashboard #content-related .actionlist li:last-child {
+  border-bottom: 0;
+}
+
+.dashboard #content-related .actionlist li::before {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7161df;
+  content: "";
+  box-shadow: 0 0 0 4px #f1efff;
+}
+
+.dashboard #content-related .actionlist a {
+  color: #343d51;
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.dashboard #content-related .actionlist a:hover {
+  color: #6251d6;
+}
+
+.dashboard #content-related .actionlist .mini {
+  display: block;
+  margin-top: 3px;
+  color: #9aa1af;
+  font-size: 9px;
+}
+
+@media (max-width: 1050px) {
+  .dashboard #content {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+
+  .dashboard .app-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboard .content {
+    padding: 24px 14px 34px;
+  }
+
+  .dashboard #content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard .titles-and-tools {
+    margin-bottom: 18px;
+  }
+
+  .dashboard .titles h1 {
+    font-size: 24px;
+  }
+
+  .dashboard .app-list {
+    gap: 12px;
+  }
+
+  .dashboard #content-related {
+    margin-top: 2px;
+  }
+}

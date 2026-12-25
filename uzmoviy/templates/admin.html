@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UZMOVI | Admin panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Inter,sans-serif;background:#090d18;color:#f4f6ff;transition:.3s}
+:root{--panel:#121a2b;--border:#253047;--muted:#8995ac;--purple:#9275ff}
+body.light{background:#f1f3f9;color:#172033;--panel:#fff;--border:#e1e5ef;--muted:#778198}
+.sidebar{width:255px;height:100vh;position:fixed;left:0;top:0;background:var(--panel);border-right:1px solid var(--border);padding:25px 17px;z-index:5;transition:.3s;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;margin-bottom:40px;padding-left:10px}
+.logo-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#8c5cff,#34aaff)}
+.menu-title{font-size:10px;letter-spacing:1.5px;color:var(--muted);margin:25px 12px 12px}
+.menu a{display:flex;align-items:center;gap:14px;padding:14px;border-radius:10px;text-decoration:none;color:var(--muted);font-size:13px;margin:4px 0;transition:.25s}
+.menu a:hover,.menu a.active{background:#29244b;color:#ad9aff}
+.menu a.active{border-left:3px solid #a38aff}
+.menu a i{width:20px;text-align:center}
+.profile{position:absolute;bottom:20px;left:17px;right:17px;display:flex;gap:12px;align-items:center;background:rgba(128,128,128,.08);padding:13px;border-radius:12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#9068ff,#39b8ed);display:grid;place-items:center;font-weight:800}
+.profile strong{font-size:12px;display:block}
+.profile small{font-size:10px;color:var(--muted)}
+.main{margin-left:255px;padding:30px 35px;max-width:1700px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;gap:15px}
+.header h1{font-size:25px}
+.header p{color:var(--muted);font-size:12px;margin-top:7px}
+.actions{display:flex;align-items:center;gap:12px}
+.search{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;color:inherit;outline:none;width:210px}
+.icon-btn{width:42px;height:42px;border:1px solid var(--border);background:var(--panel);color:inherit;border-radius:11px;cursor:pointer}
+.welcome{padding:28px;border:1px solid #4d3c83;border-radius:16px;background:linear-gradient(110deg,#27204c,#152e50,#164456);margin-bottom:23px;position:relative;overflow:hidden}
+.welcome h2{font-size:22px;margin-bottom:10px}
+.welcome p{font-size:12px;color:#c7c9dc;line-height:1.7}
+.welcome i{position:absolute;right:35px;top:20px;font-size:85px;color:#ffffff13}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:20px;transition:.25s;color:inherit;text-decoration:none}
+.card:hover{transform:translateY(-4px);border-color:var(--purple)}
+.card-head{display:flex;justify-content:space-between;margin-bottom:20px}
+.card-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center}
+.purple{background:#302650;color:#b99cff}
+.blue{background:#173850;color:#63c9ff}
+.green{background:#173b32;color:#5be0ac}
+.orange{background:#49301e;color:#ffbd75}
+.pink{background:#4b263c;color:#ff9dd2}
+.card p{font-size:12px;color:var(--muted);margin-bottom:10px}
+.card h2{font-size:25px}
+.change{color:#53d9a6;font-size:10px;margin-top:12px}
+.content{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-top:20px}
+.panel{background:var(--panel);border:1px solid var(--border);padding:22px;border-radius:15px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.panel-head h3{font-size:14px}
+.panel-head span{font-size:11px;color:var(--muted)}
+.chart-wrap{height:240px}
+.activity{display:flex;flex-direction:column;gap:20px}
+.activity-item{display:flex;align-items:center;gap:12px}
+.activity-icon{width:37px;height:37px;border-radius:11px;background:#292449;color:#b69bff;display:grid;place-items:center}
+.activity-info{flex:1}
+.activity-info strong{font-size:11px;display:block;margin-bottom:5px}
+.activity-info small{font-size:10px;color:var(--muted)}
+.activity-item time{font-size:10px;color:var(--muted)}
+.table-panel{margin-top:20px}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:16px 12px;text-align:left;border-bottom:1px solid var(--border);font-size:11px}
+th{color:var(--muted);font-weight:500}
+.customer{display:flex;align-items:center;gap:9px}
+.mini-avatar{width:32px;height:32px;border-radius:50%;background:#39345d;display:grid;place-items:center}
+.status{padding:6px 9px;border-radius:6px;background:#173b32;color:#5be0ac}
+.pending{background:#47351f;color:#ffbd75}
+.delete{background:#49252d;color:#ff8798;border:0;padding:7px 10px;border-radius:7px;cursor:pointer}
+.add-btn{border:0;background:linear-gradient(135deg,#7659ec,#a17aff);color:white;padding:11px 16px;border-radius:9px;cursor:pointer;font-weight:600;font-size:11px}
+.modal{display:none;position:fixed;inset:0;background:#000a;z-index:20;place-items:center;padding:15px}
+.modal.show{display:grid}
+.modal-box{background:var(--panel);padding:25px;border:1px solid var(--border);border-radius:15px;width:100%;max-width:520px;max-height:88vh;overflow-y:auto}
+.modal-box h3{margin-bottom:18px}
+.modal-box input,.modal-box select,.modal-box textarea{width:100%;padding:12px;margin:7px 0 13px;background:var(--panel);border:1px solid var(--border);border-radius:8px;color:inherit;font:inherit;font-size:12px}
+.modal-box input[type="file"]{padding:9px}
+.modal-box textarea{min-height:88px;resize:vertical}
+.modal-box select option{background:var(--panel);color:inherit}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.secondary{background:var(--border);color:inherit;border:0;padding:11px 15px;border-radius:8px;cursor:pointer}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.messages{display:grid;gap:8px;margin:-12px 0 18px}
+.message{padding:12px 15px;border:1px solid var(--border);border-radius:9px;background:var(--panel);font-size:12px}
+.message.success{border-color:#245d4c;color:#5be0ac}
+.message.error{border-color:#70404a;color:#ff8798}
+.protected{color:var(--muted);font-size:10px}
+.activity-item a,.panel-head a.add-btn{color:#b99cff;text-decoration:none;font-size:10px;font-weight:700;white-space:nowrap}
+.panel-head a.add-btn{color:#fff;font-size:11px}
+.modal-box label{display:block;margin-top:8px;font-size:11px;color:var(--muted)}
+.modal-box input{display:block}
+.modal-box ul.errorlist{margin:0 0 8px;padding-left:17px;color:#ff8798;font-size:10px;list-style:none}
+.form-errors{color:#ff8798;font-size:11px}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}.content{grid-template-columns:1fr}}
+@media(max-width:700px){
+.sidebar{width:68px;padding:20px 7px}
+.logo{padding:0;justify-content:center;font-size:0}
+.logo-icon{flex-shrink:0}
+.menu-title{font-size:0;margin:20px 0}
+.menu a{justify-content:center;padding:14px 4px;font-size:0}
+.menu a i{font-size:17px}
+.profile{left:7px;right:7px;justify-content:center;padding:8px}
+.profile div:last-child{display:none}
+.main{margin-left:68px;padding:18px 12px}
+.header{align-items:flex-start;flex-direction:column}
+.actions{width:100%}
+.search{flex:1;min-width:0}
+.welcome{padding:22px}
+.welcome i{right:10px;font-size:55px}
+.cards{gap:10px}
+.card{padding:13px}
+.card h2{font-size:20px}
+.panel{padding:14px}
+}
+@media(max-width:390px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+ <div class="logo"><div class="logo-icon"><i class="fa-solid fa-cube"></i></div>UZMOVI</div>
+ <div class="menu-title">BOSHQARUV</div>
+ <nav class="menu">
+  <a href="{% url 'admin:index' %}" class="active"><i class="fa-solid fa-house"></i>Bosh sahifa</a>
+  <a href="{% url 'admin:uzmoviy_movies_changelist' %}"><i class="fa-solid fa-film"></i>Kinolar</a>
+  <a href="{% url 'admin:uzmoviy_yangiliklar_changelist' %}"><i class="fa-solid fa-newspaper"></i>Yangiliklar</a>
+  <a href="{% url 'admin:uzmoviy_multfilmswiper_changelist' %}"><i class="fa-solid fa-tv"></i>Multfilmlar</a>
+  <a href="{% url 'admin:auth_user_changelist' %}"><i class="fa-solid fa-users"></i>Foydalanuvchilar</a>
+  <div class="menu-title">QO‘SHIMCHA KONTENT</div>
+  <a href="{% url 'admin:uzmoviy_top10_changelist' %}"><i class="fa-solid fa-ranking-star"></i>Top 10</a>
+  <a href="{% url 'admin:uzmoviy_story_changelist' %}"><i class="fa-solid fa-circle-play"></i>Storylar</a>
+  <a href="{% url 'admin:uzmoviy_main_banner_changelist' %}"><i class="fa-solid fa-image"></i>Bannerlar</a>
+  {% if can_add_advertisement %}<a href="#" onclick="openModal('advertisementModal'); return false;"><i class="fa-solid fa-bullhorn"></i>Reklamalar</a>{% endif %}
+  <a href="{% url 'admin:uzmoviy_janri_changelist' %}"><i class="fa-solid fa-list"></i>Janrlar</a>
+  <a href="{% url 'admin:uzmoviy_yili_changelist' %}"><i class="fa-solid fa-calendar"></i>Yillar</a>
+  <div class="menu-title">SAYT</div>
+  <a href="{% url 'home' %}" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i>Saytni ko'rish</a>
+ </nav>
+ <div class="profile"><div class="avatar">{{ request.user.username|first|upper }}</div><div><strong>{{ request.user.username }}</strong><small>Administrator</small></div></div>
+</aside>
+
+<main class="main" id="dashboard">
+ <header class="header">
+  <div><h1>Boshqaruv paneli</h1><p>UZMOVI kontentini boshqarish markazi</p></div>
+  <div class="actions">
+   <input class="search" id="search" placeholder="Qidirish..." oninput="searchRows()">
+   <button class="icon-btn" onclick="toggleTheme()" title="Tema"><i class="fa-solid fa-moon"></i></button>
+   <form method="post" action="{% url 'admin:logout' %}">
+    {% csrf_token %}
+    <button class="icon-btn" type="submit" title="Chiqish"><i class="fa-solid fa-right-from-bracket"></i></button>
+   </form>
+  </div>
+ </header>
+
+ {% if messages %}
+  <section class="messages">
+   {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+  </section>
+ {% endif %}
+
+ <section class="welcome">
+  <h2>Xush kelibsiz, {{ request.user.get_short_name|default:request.user.username }}!</h2>
+  <p>Saytingizdagi haqiqiy ma’lumotlarni shu paneldan boshqaring.<br>Yangi kontent qo‘shish va mavjudlarini tahrirlash uchun bo‘limni tanlang.</p>
+  <i class="fa-solid fa-chart-line"></i>
+ </section>
+
+ <section class="cards">
+  {% if can_view_users %}<a class="card" href="{% url 'admin:auth_user_changelist' %}">{% else %}<div class="card">{% endif %}<div class="card-head"><div class="card-icon purple"><i class="fa-solid fa-users"></i></div></div><p>Foydalanuvchilar</p><h2>{{ stats.users }}</h2><div class="change">{% if can_view_users %}Boshqarish →{% else %}Hisoblar{% endif %}</div>{% if can_view_users %}</a>{% else %}</div>{% endif %}
+  <a class="card" href="{% url 'admin:uzmoviy_movies_changelist' %}"><div class="card-head"><div class="card-icon blue"><i class="fa-solid fa-film"></i></div></div><p>Kinolar</p><h2>{{ stats.movies }}</h2><div class="change">Boshqarish →</div></a>
+  <a class="card" href="{% url 'admin:uzmoviy_yangiliklar_changelist' %}"><div class="card-head"><div class="card-icon green"><i class="fa-solid fa-newspaper"></i></div></div><p>Yangiliklar</p><h2>{{ stats.news }}</h2><div class="change">Boshqarish →</div></a>
+  <a class="card" href="{% url 'admin:uzmoviy_multfilmswiper_changelist' %}"><div class="card-head"><div class="card-icon orange"><i class="fa-solid fa-tv"></i></div></div><p>Multfilmlar</p><h2>{{ stats.cartoons }}</h2><div class="change">Boshqarish →</div></a>
+  {% if can_add_advertisement %}
+  <button type="button" class="card" style="text-align:left;cursor:pointer" onclick="openModal('advertisementModal')">
+   <div class="card-head"><div class="card-icon pink"><i class="fa-solid fa-bullhorn"></i></div></div><p>Reklamalar</p><h2>{{ stats.advertisements }}</h2><div class="change">+ Reklama qo‘shish</div>
+  </button>
+  {% endif %}
+ </section>
+
+ <section class="content" id="analytics">
+  <div class="panel"><div class="panel-head"><h3>Kontent statistikasi</h3>{% if can_add_cartoon %}<button type="button" class="add-btn" onclick="openModal('cartoonModal')">+ Multfilm</button>{% else %}<span>Jami yozuvlar</span>{% endif %}</div><div class="chart-wrap"><canvas id="chart"></canvas></div></div>
+  <div class="panel"><div class="panel-head"><h3>Oxirgi qo‘shilgan kinolar</h3>{% if can_add_movie %}<button type="button" class="add-btn" onclick="openModal('movieModal')">+ Kino</button>{% endif %}</div>
+   <div class="activity">
+    {% for movie in latest_movies %}
+     <div class="activity-item"><div class="activity-icon"><i class="fa-solid fa-film"></i></div><div class="activity-info"><strong>{{ movie.kino_nomi }}</strong><small>{{ movie.janri }} · {{ movie.yil }}</small></div><a href="{% url 'admin:uzmoviy_movies_change' movie.pk %}">Tahrirlash</a></div>
+    {% empty %}
+     <p class="empty">Hozircha kino qo‘shilmagan.</p>
+    {% endfor %}
+   </div>
+  </div>
+ </section>
+
+ <section class="panel table-panel">
+  <div class="panel-head"><h3>Oxirgi yangiliklar</h3>{% if can_add_news %}<button type="button" class="add-btn" onclick="openModal('newsModal')">+ Yangilik qo‘shish</button>{% endif %}</div>
+  <div class="activity">
+   {% for news in latest_news %}
+    <div class="activity-item"><div class="activity-icon"><i class="fa-solid fa-newspaper"></i></div><div class="activity-info"><strong>{{ news.sarlavha }}</strong><small>{{ news.sana|date:"d.m.Y" }} · {{ news.kategoriya }}</small></div><a href="{% url 'admin:uzmoviy_yangiliklar_change' news.pk %}">Tahrirlash</a></div>
+   {% empty %}
+    <p class="empty">Hozircha yangilik yo‘q.</p>
+   {% endfor %}
+  </div>
+ </section>
+
+ <section class="panel table-panel" id="advertisements">
+  <div class="panel-head">
+   <h3>Reklamalar</h3>
+   {% if can_add_advertisement %}<button type="button" class="add-btn" onclick="openModal('advertisementModal')">+ Video qo‘shish</button>{% endif %}
+  </div>
+  <div class="table-scroll">
+   <table>
+    <thead><tr><th>NOMI</th><th>HOLAT</th><th>TARTIB</th><th>AMAL</th></tr></thead>
+    <tbody>
+     {% for advertisement in latest_advertisements %}
+      <tr>
+       <td><strong>{{ advertisement.nomi }}</strong></td>
+       <td><span class="status{% if not advertisement.faol %} pending{% endif %}">{% if advertisement.faol %}Faol{% else %}Faol emas{% endif %}</span></td>
+       <td>{{ advertisement.tartib }}</td>
+       <td>
+        {% if can_delete_advertisement %}
+         <form method="post" action="{% url 'admin_panel' %}" onsubmit="return confirm('Reklamani o‘chirmoqchimisiz?')">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete_advertisement">
+          <input type="hidden" name="advertisement_id" value="{{ advertisement.pk }}">
+          <button class="delete" type="submit">O‘chirish</button>
+         </form>
+        {% else %}
+         <span class="protected">Himoyalangan</span>
+        {% endif %}
+       </td>
+      </tr>
+     {% empty %}
+      <tr><td colspan="4" class="empty">Reklamalar yo‘q.</td></tr>
+     {% endfor %}
+    </tbody>
+   </table>
+  </div>
+ </section>
+
+ <section class="panel table-panel" id="users">
+  <div class="panel-head"><h3>Foydalanuvchilar</h3>{% if can_add_users %}<button type="button" class="add-btn" onclick="openModal('userModal')"><i class="fa-solid fa-plus"></i> Qo‘shish</button>{% endif %}</div>
+  {% if can_view_users %}
+  <div class="table-scroll">
+   <table>
+    <thead><tr><th>FOYDALANUVCHI</th><th>EMAIL</th><th>HOLAT</th><th>AMAL</th></tr></thead>
+    <tbody id="usersTable">
+     {% for dashboard_user in dashboard_users %}
+      <tr>
+       <td><div class="customer"><div class="mini-avatar">{{ dashboard_user.username|first|upper }}</div>{{ dashboard_user.get_full_name|default:dashboard_user.username }}</div></td>
+       <td>{{ dashboard_user.email|default:"—" }}</td>
+       <td><span class="status{% if not dashboard_user.is_active %} pending{% endif %}">{% if dashboard_user.is_active %}Faol{% else %}Faol emas{% endif %}</span></td>
+       <td>
+        {% if can_delete_users and dashboard_user != request.user and not dashboard_user.is_staff and not dashboard_user.is_superuser %}
+         <form method="post" action="{% url 'admin_panel' %}" onsubmit="return confirm('Foydalanuvchini o‘chirmoqchimisiz?')">
+          {% csrf_token %}<input type="hidden" name="action" value="delete_user"><input type="hidden" name="user_id" value="{{ dashboard_user.pk }}">
+          <button class="delete" type="submit">O‘chirish</button>
+         </form>
+        {% else %}<span class="protected">Himoyalangan</span>{% endif %}
+       </td>
+      </tr>
+     {% empty %}
+      <tr><td colspan="4" class="empty">Foydalanuvchilar topilmadi.</td></tr>
+     {% endfor %}
+    </tbody>
+   </table>
+  </div>
+  {% else %}
+   <p class="empty">Foydalanuvchilarni ko‘rish uchun ruxsatingiz yo‘q.</p>
+  {% endif %}
+ </section>
+</main>
+
+{% if can_add_users %}
+<div class="modal{% if open_modal == 'add_user' or user_form.errors %} show{% endif %}" id="userModal">
+ <div class="modal-box">
+  <form method="post" action="{% url 'admin_panel' %}">
+   {% csrf_token %}
+   <input type="hidden" name="action" value="add_user">
+   <h3>Yangi foydalanuvchi</h3>
+   {% if user_form.non_field_errors %}<div class="form-errors">{{ user_form.non_field_errors }}</div>{% endif %}
+   <label for="{{ user_form.username.id_for_label }}">Foydalanuvchi nomi</label>
+   {{ user_form.username }}
+   {{ user_form.username.errors }}
+   <label for="{{ user_form.email.id_for_label }}">Email</label>
+   {{ user_form.email }}
+   {{ user_form.email.errors }}
+   <label for="{{ user_form.password1.id_for_label }}">Parol</label>
+   {{ user_form.password1 }}
+   {{ user_form.password1.errors }}
+   <label for="{{ user_form.password2.id_for_label }}">Parolni takrorlang</label>
+   {{ user_form.password2 }}
+   {{ user_form.password2.errors }}
+   <div class="modal-actions">
+    <button class="secondary" type="button" onclick="closeModal()">Bekor qilish</button>
+    <button class="add-btn" type="submit">Saqlash</button>
+   </div>
+  </form>
+ </div>
+</div>
+{% endif %}
+
+{% if can_add_movie %}
+<div class="modal{% if open_modal == 'add_movie' %} show{% endif %}" id="movieModal">
+ <div class="modal-box">
+  <form method="post" action="{% url 'admin_panel' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_movie">
+    <h3>Yangi kino qo‘shish</h3>
+    {{ movie_form.non_field_errors }}
+    {% for field in movie_form %}
+     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+     {{ field }}{{ field.errors }}
+    {% endfor %}
+    <div class="modal-actions">
+     <button class="secondary" type="button" onclick="closeModal()">Bekor qilish</button>
+     <button class="add-btn" type="submit">Saqlash</button>
+    </div>
+  </form>
+ </div>
+</div>
+{% endif %}
+
+{% if can_add_news %}
+<div class="modal{% if open_modal == 'add_news' %} show{% endif %}" id="newsModal">
+ <div class="modal-box">
+  <form method="post" action="{% url 'admin_panel' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_news">
+    <h3>Yangi yangilik qo‘shish</h3>
+    {{ news_form.non_field_errors }}
+    {% for field in news_form %}
+     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+     {{ field }}{{ field.errors }}
+    {% endfor %}
+    <div class="modal-actions">
+     <button class="secondary" type="button" onclick="closeModal()">Bekor qilish</button>
+     <button class="add-btn" type="submit">Saqlash</button>
+    </div>
+  </form>
+ </div>
+</div>
+{% endif %}
+
+{% if can_add_cartoon %}
+<div class="modal{% if open_modal == 'add_cartoon' %} show{% endif %}" id="cartoonModal">
+ <div class="modal-box">
+  <form method="post" action="{% url 'admin_panel' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_cartoon">
+    <h3>Yangi multfilm qo‘shish</h3>
+    {{ cartoon_form.non_field_errors }}
+    {% for field in cartoon_form %}
+     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+     {{ field }}{{ field.errors }}
+    {% endfor %}
+    <div class="modal-actions">
+     <button class="secondary" type="button" onclick="closeModal()">Bekor qilish</button>
+     <button class="add-btn" type="submit">Saqlash</button>
+    </div>
+  </form>
+ </div>
+</div>
+{% endif %}
+
+{% if can_add_advertisement %}
+<div class="modal{% if open_modal == 'add_advertisement' or advertisement_form.errors %} show{% endif %}" id="advertisementModal">
+ <div class="modal-box">
+  <form method="post" action="{% url 'admin_panel' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_advertisement">
+    <h3>Yangi reklama qo‘shish</h3>
+    {{ advertisement_form.non_field_errors }}
+    {% for field in advertisement_form %}
+     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+     {{ field }}{{ field.errors }}
+    {% endfor %}
+    <div class="modal-actions">
+     <button class="secondary" type="button" onclick="closeModal()">Bekor qilish</button>
+     <button class="add-btn" type="submit">Saqlash</button>
+    </div>
+  </form>
+ </div>
+</div>
+{% endif %}
+
+<script>
+const chartData = {{ chart_data }};
+function toggleTheme(){
+ document.body.classList.toggle('light');
+ localStorage.setItem('admin-theme', document.body.classList.contains('light') ? 'light' : 'dark');
+}
+function openModal(modalId){
+ document.getElementById(modalId).classList.add('show');
+}
+function closeModal(){
+ document.querySelectorAll('.modal').forEach(modal=>modal.classList.remove('show'));
+}
+if(localStorage.getItem('admin-theme')==='light') document.body.classList.add('light');
+function searchRows(){
+ const query=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('#usersTable tr').forEach(row=>{
+  row.style.display=row.textContent.toLowerCase().includes(query)?'':'none';
+ });
+}
+new Chart(document.getElementById('chart'),{
+ type:'bar',
+ data:{
+  labels:['Kinolar','Yangiliklar','Multfilmlar','Qisqa videolar'],
+  datasets:[{
+   data:chartData,
+   borderColor:'#9879ff',
+   backgroundColor:['rgba(152,121,255,.75)','rgba(99,201,255,.75)','rgba(91,224,172,.75)','rgba(255,189,117,.75)'],
+   borderRadius:6
+  }]
+ },
+ options:{
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false}},
+  scales:{
+   x:{grid:{display:false},ticks:{color:'#8995ac'}},
+   y:{grid:{color:'#253047'},ticks:{color:'#8995ac'}}
+  }
+ }
+});
+</script>
+</body>
+</html>
